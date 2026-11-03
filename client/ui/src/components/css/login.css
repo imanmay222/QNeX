@@ -1,0 +1,262 @@
+body,
+html {
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    background: #f4f7fb;
+    font-family: Inter, "Segoe UI", sans-serif;
+}
+
+.login_main {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(280px, 0.95fr) minmax(360px, 460px);
+    gap: clamp(1.5rem, 5vw, 5rem);
+    min-height: 100vh;
+    padding: clamp(1.25rem, 4vw, 4rem);
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 14% 14%, rgba(23, 201, 139, 0.22), transparent 30%),
+        radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.16), transparent 28%),
+        linear-gradient(135deg, #f8fbff 0%, #eef5f9 52%, #f7fafc 100%);
+}
+
+.login_main::before {
+    position: absolute;
+    inset: 1.25rem;
+    pointer-events: none;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    border-radius: 1.5rem;
+    content: "";
+}
+
+.login_brand_panel {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.4rem;
+    max-width: 680px;
+    color: #111827;
+}
+
+.login_logo {
+    display: inline-grid;
+    width: 3.75rem;
+    height: 3.75rem;
+    place-items: center;
+    border-radius: 1.1rem;
+    background: linear-gradient(135deg, #17c98b, #2563eb);
+    color: #ffffff;
+    font-size: 2rem;
+    font-weight: 850;
+    box-shadow: 0 18px 40px rgba(37, 99, 235, 0.24);
+}
+
+.login_eyebrow,
+.auth_caption {
+    margin: 0;
+    color: #2563eb;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.login_brand_panel h1 {
+    max-width: 12ch;
+    margin: 0.25rem 0 0;
+    color: #111827;
+    font-size: clamp(2.8rem, 6vw, 5.8rem);
+    font-weight: 850;
+    line-height: 0.95;
+    letter-spacing: 0;
+}
+
+.login_support {
+    max-width: 42rem;
+    margin: 0;
+    color: #64748b;
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    line-height: 1.75;
+}
+
+.login_metric_grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+}
+
+.login_metric_grid span {
+    padding: 0.72rem 1rem;
+    border: 1px solid rgba(37, 99, 235, 0.12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.64);
+    color: #475569;
+    font-size: 0.88rem;
+    font-weight: 750;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+    backdrop-filter: blur(14px);
+}
+
+.login_div {
+    position: relative;
+    z-index: 1;
+    align-self: center;
+    width: 100%;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 1.35rem;
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
+    backdrop-filter: blur(18px);
+    animation: authCardIn 420ms ease both;
+}
+
+.prompt-text {
+    margin: 0 0 1.2rem;
+    color: #64748b;
+    font-size: 0.92rem;
+    text-align: right;
+}
+
+.signup_ {
+    color: #2563eb;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.signup_:hover {
+    color: #17a876;
+}
+
+.auth_title_group {
+    margin-bottom: 1.65rem;
+}
+
+.heading {
+    margin: 0.2rem 0 0;
+    color: #111827;
+    font-size: clamp(2rem, 4vw, 2.7rem);
+    font-weight: 850;
+    line-height: 1;
+}
+
+.inputBox {
+    width: 100%;
+    margin-bottom: 1.25rem;
+}
+
+.inputBox .MuiInputBase-root,
+.inputBox .MuiOutlinedInput-root {
+    border-radius: 0.95rem;
+    color: #111827;
+    background: rgba(248, 250, 252, 0.82);
+    transition: background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.inputBox .MuiInputBase-root:hover,
+.inputBox .MuiOutlinedInput-root:hover,
+.inputBox .MuiInputBase-root.Mui-focused,
+.inputBox .MuiOutlinedInput-root.Mui-focused {
+    background: #ffffff;
+    box-shadow: 0 12px 26px rgba(37, 99, 235, 0.1);
+    transform: translateY(-1px);
+}
+
+.inputBox .MuiInputLabel-root.Mui-focused,
+.inputBox .MuiSvgIcon-root {
+    color: #2563eb;
+}
+
+.login_btn.MuiButton-root {
+    min-height: 3rem;
+    margin-top: 0.35rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.95rem;
+    background: linear-gradient(135deg, #17c98b, #2563eb);
+    font-size: 0.95rem;
+    font-weight: 850;
+    letter-spacing: 0;
+    text-transform: none;
+    box-shadow: 0 16px 34px rgba(37, 99, 235, 0.24);
+    transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.login_btn.MuiButton-root:hover {
+    box-shadow: 0 20px 42px rgba(37, 99, 235, 0.3);
+    filter: saturate(1.08);
+    transform: translateY(-2px);
+}
+
+.para {
+    margin-top: 1.3rem;
+    color: #94a3b8;
+    font-size: 0.86rem;
+    line-height: 1.55;
+}
+
+@keyframes authCardIn {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 860px) {
+    .login_main {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        align-items: center;
+    }
+
+    .login_brand_panel {
+        justify-content: flex-end;
+        min-height: 26vh;
+    }
+
+    .login_brand_panel h1 {
+        max-width: 14ch;
+    }
+}
+
+@media (max-width: 560px) {
+    .login_main {
+        padding: 1rem;
+    }
+
+    .login_main::before {
+        inset: 0.55rem;
+        border-radius: 1.1rem;
+    }
+
+    .login_brand_panel {
+        min-height: auto;
+        padding-top: 1.5rem;
+    }
+
+    .login_brand_panel h1 {
+        font-size: 2.45rem;
+    }
+
+    .login_support {
+        font-size: 0.98rem;
+        line-height: 1.55;
+    }
+
+    .login_div {
+        padding: 1.25rem;
+        border-radius: 1.1rem;
+    }
+
+    .prompt-text {
+        text-align: left;
+    }
+}

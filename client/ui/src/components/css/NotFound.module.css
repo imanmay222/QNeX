@@ -1,0 +1,169 @@
+.container {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 18% 16%, rgba(23, 201, 139, 0.22), transparent 28%),
+        radial-gradient(circle at 82% 12%, rgba(37, 99, 235, 0.18), transparent 26%),
+        linear-gradient(135deg, #f8fbff 0%, #eef4f8 100%);
+    color: #111827;
+    font-family: Inter, "Segoe UI", sans-serif;
+}
+
+.content {
+    position: relative;
+    z-index: 2;
+    width: min(620px, calc(100% - 2rem));
+    padding: clamp(1.4rem, 4vw, 2.5rem);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 1.25rem;
+    background: rgba(255, 255, 255, 0.84);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
+    text-align: center;
+    backdrop-filter: blur(18px);
+    animation: fadeInScale 420ms ease both;
+}
+
+.title {
+    margin: 0;
+    background: linear-gradient(135deg, #17c98b, #2563eb);
+    background-clip: text;
+    color: transparent;
+    font-size: clamp(4.5rem, 14vw, 8rem);
+    font-weight: 900;
+    line-height: 0.9;
+}
+
+.subtitle {
+    margin: 0.8rem 0 1.2rem;
+    color: #111827;
+    font-size: clamp(1.25rem, 3vw, 1.8rem);
+    font-weight: 850;
+    line-height: 1.3;
+}
+
+.message {
+    margin: 1.2rem 0;
+    color: #64748b;
+    font-size: 1rem;
+}
+
+.hologram {
+    position: relative;
+    display: grid;
+    width: min(280px, 100%);
+    aspect-ratio: 3 / 2;
+    place-items: center;
+    margin: 1.2rem auto;
+    border-radius: 1rem;
+    overflow: hidden;
+    background:
+        linear-gradient(135deg, rgba(23, 201, 139, 0.18), rgba(37, 99, 235, 0.18)),
+        rgba(248, 250, 252, 0.92);
+    box-shadow: 0 18px 42px rgba(37, 99, 235, 0.14);
+}
+
+.hologram::before {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    width: 4.2rem;
+    height: 4.2rem;
+    place-items: center;
+    border-radius: 1.2rem;
+    background: linear-gradient(135deg, #17c98b, #2563eb);
+    color: #ffffff;
+    content: "Q";
+    font-size: 2.2rem;
+    font-weight: 900;
+    box-shadow: 0 18px 36px rgba(37, 99, 235, 0.2);
+}
+
+.obiWan {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+}
+
+.hologramEffect {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(23, 201, 139, 0.18), rgba(37, 99, 235, 0.18));
+    pointer-events: none;
+}
+
+.homeButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: 0.9rem;
+    background: linear-gradient(135deg, #17c98b, #2563eb);
+    color: #ffffff;
+    font-weight: 850;
+    text-decoration: none;
+    box-shadow: 0 16px 34px rgba(37, 99, 235, 0.22);
+    transition: transform 180ms ease, filter 180ms ease;
+}
+
+.homeButton:hover {
+    transform: translateY(-2px);
+    filter: saturate(1.06);
+}
+
+.buttonIcon {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: currentColor;
+}
+
+.stars {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0.38;
+}
+
+.star {
+    position: absolute;
+    border-radius: 999px;
+    background: #2563eb;
+    animation: twinkle 2s infinite alternate;
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes twinkle {
+    from {
+        opacity: 0.2;
+    }
+
+    to {
+        opacity: 0.8;
+    }
+}
+
+@media (max-width: 560px) {
+    .hologram {
+        width: min(240px, 100%);
+    }
+
+    .homeButton {
+        width: 100%;
+    }
+}
