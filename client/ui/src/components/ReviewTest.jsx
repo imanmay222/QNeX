@@ -25,7 +25,7 @@ function ReviewTest() {
       try {
         const login = Cookies.get('login');
         const response = await axios.post(
-          'https://qnex.onrender.com/authenticate',
+          'http://localhost:8080/authenticate',
           { login },
           { withCredentials: true }
         );
@@ -45,7 +45,7 @@ function ReviewTest() {
       setLoading(true);
       try {
         const response = await axios.get(
-          `https://qnex.onrender.com/reviewTest/${Cookies.get('username')}`,
+          `http://localhost:8080/reviewTest/${Cookies.get('username')}`,
           { withCredentials: true }
         );
         if (!active) return;
@@ -65,7 +65,7 @@ function ReviewTest() {
   const handleTestReview = async (test_id) => {
     const username = Cookies.get('username');
     try {
-      await axios.get(`https://qnex.onrender.com/reviewTest/${username}/${test_id}`);
+      await axios.get(`http://localhost:8080/reviewTest/${username}/${test_id}`);
     } catch (err) {
       console.error(err.message);
     }

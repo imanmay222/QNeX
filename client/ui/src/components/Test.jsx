@@ -95,7 +95,7 @@ function Test() {
       const testTitle = test?.testTitle;
       const username = Cookies.get('username');
       const ansObj = { ans, test_id, testTitle, username };
-      const response = await axios.post('https://qnex.onrender.com/reviewTest', ansObj, {
+      const response = await axios.post('http://localhost:8080/reviewTest', ansObj, {
         withCredentials: true,
       });
 

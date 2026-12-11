@@ -31,7 +31,7 @@ function TestReview() {
       try {
         const login = Cookies.get('login');
         const response = await axios.post(
-          'https://qnex.onrender.com/authenticate',
+          'http://localhost:8080/authenticate',
           { login },
           { withCredentials: true }
         );
@@ -51,10 +51,10 @@ function TestReview() {
       setLoading(true);
       try {
         const [response1, response2] = await Promise.all([
-          axios.get(`https://qnex.onrender.com/reviewTest/${username}/${id}`, {
+          axios.get(`http://localhost:8080/reviewTest/${username}/${id}`, {
             withCredentials: true,
           }),
-          axios.get(`https://qnex.onrender.com/findTest/${id}`, {
+          axios.get(`http://localhost:8080/findTest/${id}`, {
             withCredentials: true,
           }),
         ]);

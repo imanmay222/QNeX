@@ -71,7 +71,7 @@ function Dashboard() {
       try {
         const login = Cookies.get('login');
         const response = await axios.post(
-          'https://qnex.onrender.com/authenticate',
+          'http://localhost:8080/authenticate',
           { login },
           { withCredentials: true }
         );
@@ -92,8 +92,8 @@ function Dashboard() {
       const username = Cookies.get('username');
       try {
         const [statsRes, testsRes] = await Promise.all([
-          axios.post('https://qnex.onrender.com/getData', { username }, { withCredentials: true }),
-          axios.get(`https://qnex.onrender.com/reviewTest/${username}`),
+          axios.post('http://localhost:8080/getData', { username }, { withCredentials: true }),
+          axios.get(`http://localhost:8080/reviewTest/${username}`),
         ]);
 
         if (!active) return;
@@ -122,7 +122,7 @@ function Dashboard() {
   const reviewTest = async (test_id) => {
     const username = Cookies.get('username');
     try {
-      await axios.get(`https://qnex.onrender.com/reviewTest/${username}/${test_id}`);
+      await axios.get(`http://localhost:8080/reviewTest/${username}/${test_id}`);
       navigate(`/reviewtest/${username}/${test_id}`, { state: test_id });
     } catch (err) {
       console.error(err);

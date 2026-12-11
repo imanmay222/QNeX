@@ -41,7 +41,7 @@ function Signup() {
     if (loading) return;
     setLoading(true);
     try {
-      const response = await axios.post('https://qnex.onrender.com/saveUser', data, {
+      const response = await axios.post('http://localhost:8080/saveUser', data, {
         withCredentials: true,
       });
       if (!response.data.flag) {

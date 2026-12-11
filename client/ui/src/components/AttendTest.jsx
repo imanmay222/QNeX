@@ -25,7 +25,7 @@ function AttendTest() {
       try {
         const login = Cookies.get('login');
         const response = await axios.post(
-          'https://qnex.onrender.com/authenticate',
+          'http://localhost:8080/authenticate',
           { login },
           { withCredentials: true }
         );
@@ -74,7 +74,7 @@ function AttendTest() {
 
     setLoading(true);
     try {
-      const response = await axios.get(`https://qnex.onrender.com/findtest/${testId.trim()}`);
+      const response = await axios.get(`http://localhost:8080/findtest/${testId.trim()}`);
       if (response.data.find) {
         navigate(`/Test/${testId.trim()}`, { state: response.data.find });
       } else {

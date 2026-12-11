@@ -55,7 +55,7 @@ function CreateTest() {
       try {
         const login = Cookies.get('login');
         const response = await axios.post(
-          'https://qnex.onrender.com/authenticate',
+          'http://localhost:8080/authenticate',
           { login },
           { withCredentials: true }
         );
@@ -266,7 +266,7 @@ function CreateTest() {
 
     setSubmittingTest(true);
     try {
-      const response = await axios.post('https://qnex.onrender.com/createTest', finalPayload, {
+      const response = await axios.post('http://localhost:8080/createTest', finalPayload, {
         withCredentials: true,
       });
       notify(response.data.message || 'Quiz processed.', response.data.flag || 'info');
@@ -330,7 +330,7 @@ function CreateTest() {
 
     try {
       const response = await axios.post(
-        'https://qnex.onrender.com/api/ai',
+        'http://localhost:8080/api/ai',
         { inputObject: input, formatObject: format },
         { withCredentials: true }
       );

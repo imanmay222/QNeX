@@ -19,7 +19,7 @@ let flag = 0;
 
 
 const corsOptions = {
-    origin: "https://qnexv1.netlify.app",
+    origin: ["http://localhost:5173", "https://qnexv1.netlify.app"],
     credentials: true
 };
 
@@ -345,7 +345,7 @@ Also note that , give the "ans" field like:  "ans":A (in caps lock).
 
 
         //calling the /createTest route to save the data into the database.
-        const res_ = await axios.post("https://qnex.onrender.com/createTest", jsonResponse, {
+        const res_ = await axios.post(`http://localhost:${PORT}/createTest`, jsonResponse, {
             withCredentials: true
         });
         res.json(res_.data);

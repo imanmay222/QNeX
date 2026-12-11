@@ -29,7 +29,7 @@ function Settings() {
       try {
         const login = Cookies.get('login');
         const response = await axios.post(
-          'https://qnex.onrender.com/authenticate',
+          'http://localhost:8080/authenticate',
           { login },
           { withCredentials: true }
         );
@@ -61,9 +61,9 @@ function Settings() {
       const username = Cookies.get('username');
       try {
         const [userRes, dataRes, testsRes] = await Promise.all([
-          axios.post('https://qnex.onrender.com/userData', { username }, { withCredentials: true }),
-          axios.post('https://qnex.onrender.com/getData', { username }, { withCredentials: true }),
-          axios.get(`https://qnex.onrender.com/reviewTest/${username}`),
+          axios.post('http://localhost:8080/userData', { username }, { withCredentials: true }),
+          axios.post('http://localhost:8080/getData', { username }, { withCredentials: true }),
+          axios.get(`http://localhost:8080/reviewTest/${username}`),
         ]);
 
         if (!active) return;
@@ -111,13 +111,13 @@ function Settings() {
     try {
       const username = Cookies.get('username');
       await axios.post(
-        'https://qnex.onrender.com/deleteUser',
+        'http://localhost:8080/deleteUser',
         { username },
         { withCredentials: true }
       );
 
       const response = await axios.post(
-        'https://qnex.onrender.com/saveUser',
+        'http://localhost:8080/saveUser',
         { Name: name, Email: email, Password: password },
         { withCredentials: true }
       );
@@ -128,7 +128,7 @@ function Settings() {
 
       if (preUserName) {
         const updateUsername = await axios.post(
-          'https://qnex.onrender.com/updateReviewUser',
+          'http://localhost:8080/updateReviewUser',
           { preUserName, username },
           { withCredentials: true }
         );

@@ -48,7 +48,7 @@ function Login() {
     if (loading) return;
     setLoading(true);
     try {
-      const response = await axios.post('https://qnex.onrender.com/loginUser', data, {
+      const response = await axios.post('http://localhost:8080/loginUser', data, {
         withCredentials: true,
       });
 
