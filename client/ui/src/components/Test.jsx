@@ -25,27 +25,25 @@ function Test() {
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState('');
   const [severity, setSeverity] = useState('error');
-  const [test, setTest] = useState({});
+  const navigate = useNavigate();
+  const location = useLocation();
+  const initialTest =
+    Array.isArray(location.state) && location.state[0] ? location.state[0] : {};
+
+  const [test] = useState(initialTest);
   const [tracker, setTracker] = useState(0);
-  const [ans, setAns] = useState([]);
+  const [ans, setAns] = useState(() =>
+    Array(initialTest?.questions_?.length || 0).fill(null)
+  );
   const [marked, setMarked] = useState({});
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [tutorOpen, setTutorOpen] = useState(false);
 
-  const navigate = useNavigate();
-  const location = useLocation();
-
   useEffect(() => {
     if (!location.state || !Array.isArray(location.state) || !location.state[0]) {
       navigate('/404');
-      return;
     }
-    const loaded = location.state[0];
-    setTest(loaded);
-    setAns(Array(loaded?.questions_?.length || 0).fill(null));
-    setTracker(0);
-    setMarked({});
   }, [location.state, navigate]);
 
   const handleClose = (event, reason) => {

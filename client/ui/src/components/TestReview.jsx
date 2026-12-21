@@ -79,27 +79,20 @@ function TestReview() {
   const questions = quizDoc?.questions_ || [];
   const responses = attemptDoc?.response || [];
 
-  let correctCount = 0;
-  let incorrectCount = 0;
-  let unansweredCount = 0;
-
   const analyzedQuestions = questions.map((ques, index) => {
     const userAnswer = responses[index];
     const isUnanswered = !userAnswer;
     const isCorrect = userAnswer === ques.ans;
-    if (isUnanswered) {
-      unansweredCount += 1;
-    } else if (isCorrect) {
-      correctCount += 1;
-    } else {
-      incorrectCount += 1;
-    }
     return {
       ...ques,
       userAnswer,
       status: isUnanswered ? 'unanswered' : isCorrect ? 'correct' : 'incorrect',
     };
   });
+
+  const correctCount = analyzedQuestions.filter((item) => item.status === 'correct').length;
+  const incorrectCount = analyzedQuestions.filter((item) => item.status === 'incorrect').length;
+  const unansweredCount = analyzedQuestions.filter((item) => item.status === 'unanswered').length;
 
   const totalQuestions = questions.length;
   const scorePct = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;

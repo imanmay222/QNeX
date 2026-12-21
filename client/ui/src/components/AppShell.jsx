@@ -33,15 +33,17 @@ export function AppShell({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [prevPath, setPrevPath] = useState(location.pathname);
   const menuRef = useRef(null);
+
+  if (prevPath !== location.pathname) {
+    setPrevPath(location.pathname);
+    setMobileOpen(false);
+    setMenuOpen(false);
+  }
 
   const fullName = Cookies.get('name') || 'Learner';
   const username = Cookies.get('username') || 'qnex_user';
-
-  useEffect(() => {
-    setMobileOpen(false);
-    setMenuOpen(false);
-  }, [location.pathname]);
 
   useEffect(() => {
     const handleOutside = (event) => {

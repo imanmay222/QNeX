@@ -24,8 +24,15 @@ export function AITutorDrawer({
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState([]);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [contextKey, setContextKey] = useState('');
   const feedEndRef = useRef(null);
   const textareaRef = useRef(null);
+  const msgCounterRef = useRef(1);
+
+  const nextId = (prefix) => {
+    msgCounterRef.current += 1;
+    return `${prefix}-${msgCounterRef.current}`;
+  };
 
   const quickPrompts = isSocratic
     ? [
@@ -39,16 +46,16 @@ export function AITutorDrawer({
         'Summarize the core takeaway with sources',
       ];
 
-  useEffect(() => {
-    if (!isOpen) return;
-
+  const currentContextKey = `${isOpen}-${mode}-${questionContext?.question || ''}`;
+  if (isOpen && currentContextKey !== contextKey) {
+    setContextKey(currentContextKey);
     const qText = questionContext?.question
       ? `"${questionContext.question}"`
       : 'the current question';
 
     const welcomeMessage = isSocratic
       ? {
-          id: `welcome-${Date.now()}`,
+          id: 'welcome-socratic',
           role: 'assistant',
           text: `I'm in Socratic Hint Mode for ${qText}. I won't spoil the final answer during your assessment, but I can guide your reasoning step by step.`,
           citations: [
@@ -61,7 +68,7 @@ export function AITutorDrawer({
           ],
         }
       : {
-          id: `welcome-${Date.now()}`,
+          id: 'welcome-citation',
           role: 'assistant',
           text: `Let's review ${qText} together. Ask why an option works, request a simpler analogy, or inspect the cited lecture notes below.`,
           citations: [
@@ -76,7 +83,7 @@ export function AITutorDrawer({
 
     setMessages([welcomeMessage]);
     setIsStreaming(false);
-  }, [isOpen, mode, questionContext?.question, isSocratic]);
+  }
 
   useEffect(() => {
     feedEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -167,7 +174,7 @@ export function AITutorDrawer({
     if (!trimmed || isStreaming) return;
 
     const userMsg = {
-      id: `user-${Date.now()}`,
+      id: nextId('user'),
       role: 'user',
       text: trimmed,
     };
@@ -184,7 +191,7 @@ export function AITutorDrawer({
       setMessages((prev) => [
         ...prev,
         {
-          id: `assistant-${Date.now()}`,
+          id: nextId('assistant'),
           role: 'assistant',
           text: reply.text,
           citations: reply.citations,
