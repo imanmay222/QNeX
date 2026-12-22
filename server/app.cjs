@@ -2,7 +2,8 @@
 require("dotenv").config();
 const express = require('express');
 const cors = require('cors');
-const mongoose = require('mongoose');
+// const mongoose = require('mongoose');
+const ConnectDB=require("./config/db.cjs");
 const app = express();
 const PORT = process.env.PORT || 8080;
 
@@ -60,13 +61,7 @@ function getDateToday() {
 main().catch(err => console.log(err));
 
 async function main() {
-    try {
-        await mongoose.connect(process.env.DB_URL);
-        console.log("Database Connected !");
-    } catch (err) {
-        console.log(err.message);
-        return;
-    }
+    ConnectDB();
 }
 
 app.listen(PORT, (req, res) => {
