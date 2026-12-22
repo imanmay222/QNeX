@@ -1,6 +1,7 @@
-const mongoose=require('mongoose');
+const mongoose = require('mongoose');
 
-async function ConnectDB(){
+// Connect to the database URL configured in the environment.
+async function ConnectDB() {
     try {
         await mongoose.connect(process.env.DB_URL);
         console.log("Database Connected with QNeX!");
@@ -10,4 +11,4 @@ async function ConnectDB(){
     }
 }
 
-module.exports=ConnectDB;
+module.exports = ConnectDB;
