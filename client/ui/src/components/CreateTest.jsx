@@ -191,18 +191,21 @@ function CreateTest() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
 
-  const initialMode = searchParams.get('mode') === 'ai' ? 'ai' : 'manual';
+  const modeParam = searchParams.get('mode');
+  const initialMode = modeParam === 'ai' ? 'ai' : modeParam === 'pdf' ? 'pdf' : 'manual';
   const [activeMode, setActiveMode] = useState(initialMode);
 
   useEffect(() => {
-    const modeParam = searchParams.get('mode');
-    if (modeParam === 'ai') setActiveMode('ai');
-    else if (modeParam === 'manual') setActiveMode('manual');
+    const param = searchParams.get('mode');
+    if (param === 'ai') setActiveMode('ai');
+    else if (param === 'pdf') setActiveMode('pdf');
+    else if (param === 'manual') setActiveMode('manual');
   }, [searchParams]);
 
   const switchMode = (nextMode) => {
     setActiveMode(nextMode);
     if (nextMode === 'ai') setSearchParams({ mode: 'ai' });
+    else if (nextMode === 'pdf') setSearchParams({ mode: 'pdf' });
     else setSearchParams({});
   };
 
@@ -586,7 +589,7 @@ function CreateTest() {
   };
 
   const activeShareId =
-    activeMode === 'ai'
+    activeMode === 'ai' || activeMode === 'pdf'
       ? AI.test_id_.trim() || lastCreatedId
       : test.test_id.trim() || lastCreatedId;
 
@@ -611,13 +614,18 @@ function CreateTest() {
         <div
           role="tablist"
           aria-label="Creation mode"
-          className="relative grid grid-cols-2 rounded-full border border-[#E2E8F0] bg-[#F1F5F9] p-1"
+          className="relative grid grid-cols-3 rounded-full border border-[#E2E8F0] bg-[#F1F5F9] p-1"
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-1 top-1 h-[calc(100%-8px)] w-[calc(50%-4px)] rounded-full bg-white shadow-[0_1px_3px_rgba(15,23,42,0.08)] transition-transform duration-200 ease-out"
+            className="pointer-events-none absolute left-1 top-1 h-[calc(100%-8px)] w-[calc((100%-8px)/3)] rounded-full bg-white shadow-[0_1px_3px_rgba(15,23,42,0.08)] transition-transform duration-200 ease-out"
             style={{
-              transform: activeMode === 'ai' ? 'translateX(100%)' : 'translateX(0%)',
+              transform:
+                activeMode === 'ai'
+                  ? 'translateX(100%)'
+                  : activeMode === 'pdf'
+                    ? 'translateX(200%)'
+                    : 'translateX(0%)',
             }}
           />
           <button
@@ -625,7 +633,7 @@ function CreateTest() {
             role="tab"
             aria-selected={activeMode === 'manual'}
             onClick={() => switchMode('manual')}
-            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               activeMode === 'manual' ? 'text-[#0F172A]' : 'text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
@@ -637,12 +645,24 @@ function CreateTest() {
             role="tab"
             aria-selected={activeMode === 'ai'}
             onClick={() => switchMode('ai')}
-            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               activeMode === 'ai' ? 'text-[#0F172A]' : 'text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5 text-[#4F46E5]" aria-hidden="true" />
-            <span>Generate with AI</span>
+            <span>AI Prompt</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeMode === 'pdf'}
+            onClick={() => switchMode('pdf')}
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              activeMode === 'pdf' ? 'text-[#0F172A]' : 'text-[#64748B] hover:text-[#0F172A]'
+            }`}
+          >
+            <FileText className="h-3.5 w-3.5 text-[#0284C7]" aria-hidden="true" />
+            <span>From PDF</span>
           </button>
         </div>
       }
@@ -1090,127 +1110,6 @@ function CreateTest() {
               </div>
             </Card>
 
-            {/* Upload PDF for MCQ Generation (additional section matching current UI) */}
-            <Card className="p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-4">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F0F9FF] text-[#0284C7]">
-                    <FileText className="h-4.5 w-4.5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h2 className="text-sm font-bold text-[#0F172A]">Generate MCQs from PDF</h2>
-                    <p className="text-xs text-[#64748B]">
-                      Upload a PDF document and optionally add instructions for the LLM.
-                    </p>
-                  </div>
-                </div>
-                <Badge tone="sky">PDF</Badge>
-              </div>
-
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => pdfInputRef.current?.click()}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    pdfInputRef.current?.click();
-                  }
-                }}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setPdfDragging(true);
-                }}
-                onDragLeave={() => setPdfDragging(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setPdfDragging(false);
-                  handlePdfSelect(e.dataTransfer.files);
-                }}
-                className={`group cursor-pointer rounded-xl border-2 border-dashed p-5 text-center transition-colors ${
-                  pdfDragging
-                    ? 'border-[#4F46E5] bg-[#EEF2FF]/70'
-                    : pdfFile
-                      ? 'border-[#A5B4FC] bg-[#F8FAFC]'
-                      : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#4F46E5] hover:bg-[#EEF2FF]/40'
-                }`}
-              >
-                <input
-                  ref={pdfInputRef}
-                  type="file"
-                  accept=".pdf,application/pdf"
-                  className="hidden"
-                  onChange={(e) => {
-                    handlePdfSelect(e.target.files);
-                    e.target.value = '';
-                  }}
-                />
-                <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#4F46E5] shadow-xs transition-transform group-hover:scale-105">
-                  <UploadCloud className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <p className="text-xs font-semibold text-[#0F172A]">
-                  {pdfFile ? 'Click or drop a different PDF to replace' : 'Drop your PDF here or click to browse'}
-                </p>
-                <p className="mt-0.5 text-[11px] text-[#64748B]">
-                  Supports PDF documents (.pdf)
-                </p>
-              </div>
-
-              {pdfError && (
-                <p className="mt-2.5 text-xs font-medium text-[#E11D48]" role="alert">
-                  {pdfError}
-                </p>
-              )}
-
-              {pdfFile && (
-                <div className="qnex-card-enter mt-4 space-y-4">
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#4F46E5]">
-                        <FileText className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-[#0F172A]">
-                          {pdfFile.name}
-                        </p>
-                        <p className="font-mono text-[11px] text-[#64748B]">
-                          {formatBytes(pdfFile.size)}
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPdfFile(null);
-                        setPdfPrompt('');
-                        setPdfError('');
-                      }}
-                      aria-label="Remove uploaded PDF"
-                      className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-[#FFF1F2] hover:text-[#E11D48]"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  <Textarea
-                    id="pdf-additional-prompt"
-                    label="Additional Prompt for LLM"
-                    rows={3}
-                    value={pdfPrompt}
-                    onChange={(e) => setPdfPrompt(e.target.value)}
-                    placeholder="e.g., Focus on Chapter 2 definitions, include scenario-based MCQs, and avoid duplicate concepts..."
-                  />
-
-                  <div className="flex justify-end">
-                    <Button type="button" variant="primary" onClick={handlePdfGenerate}>
-                      <Wand2 className="h-4 w-4" aria-hidden="true" />
-                      <span>Generate MCQs from PDF</span>
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </Card>
-
             {/* Multi-step Animated Skeleton / Shimmer Loader during /api/ai execution */}
             {aiLoading && (
               <Card className="qnex-card-enter border-[#C7D2FE] bg-white p-6">
@@ -1394,6 +1293,276 @@ function CreateTest() {
                     </button>
                   </div>
                 )}
+              </div>
+            </Card>
+          </aside>
+        </form>
+      )}
+
+      {/* GENERATE FROM PDF (PDF uploader + extra prompt + same quiz options) */}
+      {activeMode === 'pdf' && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handlePdfGenerate();
+          }}
+          className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+          noValidate
+        >
+          {/* Left: PDF Uploader + Extra Prompt */}
+          <div className="space-y-5 lg:col-span-7">
+            <Card className="p-6">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-4">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F0F9FF] text-[#0284C7]">
+                    <FileText className="h-4.5 w-4.5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-sm font-bold text-[#0F172A]">PDF Source & Extra Prompt</h2>
+                    <p className="text-xs text-[#64748B]">
+                      Upload your PDF and add extra instructions for the LLM.
+                    </p>
+                  </div>
+                </div>
+                <Badge tone="sky">PDF</Badge>
+              </div>
+
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => pdfInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    pdfInputRef.current?.click();
+                  }
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setPdfDragging(true);
+                }}
+                onDragLeave={() => setPdfDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setPdfDragging(false);
+                  handlePdfSelect(e.dataTransfer.files);
+                }}
+                className={`group cursor-pointer rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
+                  pdfDragging
+                    ? 'border-[#4F46E5] bg-[#EEF2FF]/70'
+                    : pdfFile
+                      ? 'border-[#A5B4FC] bg-[#F8FAFC]'
+                      : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#4F46E5] hover:bg-[#EEF2FF]/40'
+                }`}
+              >
+                <input
+                  ref={pdfInputRef}
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  className="hidden"
+                  onChange={(e) => {
+                    handlePdfSelect(e.target.files);
+                    e.target.value = '';
+                  }}
+                />
+                <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#4F46E5] shadow-xs transition-transform group-hover:scale-105">
+                  <UploadCloud className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <p className="text-xs font-semibold text-[#0F172A]">
+                  {pdfFile
+                    ? 'Click or drop a different PDF to replace'
+                    : 'Drop your PDF here or click to browse'}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#64748B]">
+                  Supports PDF documents (.pdf)
+                </p>
+              </div>
+
+              {pdfError && (
+                <p className="mt-2.5 text-xs font-medium text-[#E11D48]" role="alert">
+                  {pdfError}
+                </p>
+              )}
+
+              {pdfFile && (
+                <div className="qnex-card-enter mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#4F46E5]">
+                      <FileText className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-[#0F172A]">
+                        {pdfFile.name}
+                      </p>
+                      <p className="font-mono text-[11px] text-[#64748B]">
+                        {formatBytes(pdfFile.size)}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPdfFile(null);
+                      setPdfError('');
+                    }}
+                    aria-label="Remove uploaded PDF"
+                    className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-[#FFF1F2] hover:text-[#E11D48]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
+              <div className="mt-5">
+                <Textarea
+                  id="pdf-additional-prompt"
+                  label="Extra Prompt for LLM"
+                  rows={4}
+                  value={pdfPrompt}
+                  onChange={(e) => setPdfPrompt(e.target.value)}
+                  placeholder="e.g., Focus on Chapter 2 definitions, include scenario-based MCQs, and avoid duplicate concepts..."
+                />
+              </div>
+            </Card>
+          </div>
+
+          {/* Right: Same Generation Parameters */}
+          <aside className="lg:col-span-5">
+            <Card className="sticky top-24 p-6">
+              <div className="mb-5 border-b border-[#F1F5F9] pb-4">
+                <h2 className="text-sm font-bold text-[#0F172A]">Generation Parameters</h2>
+                <p className="mt-0.5 text-xs text-[#64748B]">
+                  The generated quiz is automatically saved under your Test ID.
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="pdf-testid"
+                    className="mb-1.5 block text-xs font-semibold text-[#334155]"
+                  >
+                    Test ID <span className="text-[#E11D48]">*</span>
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="pdf-testid"
+                      type="text"
+                      name="test_id_"
+                      value={AI.test_id_}
+                      onChange={handleAIChange}
+                      placeholder="QNXPDF01"
+                      className={`qnex-input font-mono tracking-wide ${
+                        aiErrors.test_id_ ? '!border-[#E11D48]' : ''
+                      }`}
+                    />
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="shrink-0"
+                      onClick={() => {
+                        setAI((curr) => ({ ...curr, test_id_: generateQuizCode() }));
+                        setAiErrors((curr) => ({ ...curr, test_id_: '' }));
+                      }}
+                    >
+                      Auto
+                    </Button>
+                  </div>
+                  {aiErrors.test_id_ && (
+                    <p className="mt-1.5 text-xs font-medium text-[#E11D48]">{aiErrors.test_id_}</p>
+                  )}
+                </div>
+
+                <div>
+                  <span className="mb-1.5 block text-xs font-semibold text-[#334155]">
+                    Question Count
+                  </span>
+                  <div className="grid grid-cols-4 gap-2">
+                    {['5', '10', '15', '20'].map((cnt) => (
+                      <button
+                        key={cnt}
+                        type="button"
+                        onClick={() => setAI((curr) => ({ ...curr, no_of_Q: cnt }))}
+                        className={`rounded-xl border py-2 font-mono text-xs font-bold transition-colors ${
+                          AI.no_of_Q === cnt
+                            ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+                            : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]'
+                        }`}
+                      >
+                        {cnt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <span className="mb-1.5 block text-xs font-semibold text-[#334155]">
+                    Difficulty
+                  </span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {['easy', 'medium', 'hard'].map((level) => (
+                      <button
+                        key={level}
+                        type="button"
+                        onClick={() => setAI((curr) => ({ ...curr, medium_: level }))}
+                        className={`rounded-xl border py-2 text-xs font-semibold capitalize transition-colors ${
+                          AI.medium_ === level
+                            ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+                            : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]'
+                        }`}
+                      >
+                        {level}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <DurationPicker
+                  id="pdf-duration"
+                  label="Duration"
+                  value={AI.duration_}
+                  onChange={(nextVal) => {
+                    setAI((curr) => ({ ...curr, duration_: nextVal }));
+                    if (aiErrors.duration_) {
+                      setAiErrors((curr) => ({ ...curr, duration_: '' }));
+                    }
+                  }}
+                  error={aiErrors.duration_}
+                  required
+                />
+
+                {/* Payload Preview Summary */}
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="font-bold text-[#0F172A]">Blueprint Summary</span>
+                    <Badge tone="mono" className="text-[10px]">
+                      {AI.no_of_Q} Qs
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-y-1.5 text-[#64748B]">
+                    <span>PDF</span>
+                    <span className="truncate text-right font-semibold text-[#0F172A]">
+                      {pdfFile ? pdfFile.name : '—'}
+                    </span>
+                    <span>Difficulty</span>
+                    <span className="text-right font-semibold capitalize text-[#0F172A]">
+                      {AI.medium_}
+                    </span>
+                    <span>Duration</span>
+                    <span className="text-right font-mono font-semibold text-[#0F172A]">
+                      {AI.duration_ || '—'}
+                    </span>
+                    <span>Test ID</span>
+                    <span className="text-right font-mono font-semibold text-[#0F172A]">
+                      {AI.test_id_ || '—'}
+                    </span>
+                  </div>
+                </div>
+
+                <Button type="submit" variant="primary" size="lg" className="w-full">
+                  <Wand2 className="h-4 w-4" aria-hidden="true" />
+                  <span>Generate MCQs from PDF</span>
+                </Button>
               </div>
             </Card>
           </aside>
