@@ -2,19 +2,30 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import Cookies from 'js-cookie';
 import { useNavigate, useParams } from 'react-router-dom';
-import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
-import 'react-circular-progressbar/dist/styles.css';
 import {
   ArrowLeft,
-  Bot,
+  Calendar,
   CheckCircle2,
+  Hash,
   HelpCircle,
-  Loader2,
-  Sparkles,
   XCircle,
 } from 'lucide-react';
 import { AppShell } from './AppShell';
-import { AITutorDrawer } from './ai/AITutorDrawer';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ReviewCardFooter,
+  ScoreRing,
+  Skeleton,
+} from './ui';
+
+function getOptionKeys(optionsObj) {
+  const keys = ['A', 'B', 'C'];
+  if (optionsObj?.option_D) keys.push('D');
+  return keys;
+}
 
 function TestReview() {
   const navigate = useNavigate();
@@ -22,9 +33,7 @@ function TestReview() {
   const [q, setQ] = useState(null);
   const [test, setTest] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all'); // 'all' | 'incorrect' | 'correct'
-  const [tutorOpen, setTutorOpen] = useState(false);
-  const [activeQuestion, setActiveQuestion] = useState(null);
+  const [filter, setFilter] = useState('all'); // 'all' | 'correct' | 'incorrect'
 
   useEffect(() => {
     const auth = async () => {
@@ -54,7 +63,7 @@ function TestReview() {
           axios.get(`http://localhost:8080/reviewTest/${username}/${id}`, {
             withCredentials: true,
           }),
-          axios.get(`http://localhost:8080/findTest/${id}`, {
+          axios.get(`http://localhost:8080/findtest/${id}`, {
             withCredentials: true,
           }),
         ]);
@@ -92,149 +101,189 @@ function TestReview() {
 
   const correctCount = analyzedQuestions.filter((item) => item.status === 'correct').length;
   const incorrectCount = analyzedQuestions.filter((item) => item.status === 'incorrect').length;
-  const unansweredCount = analyzedQuestions.filter((item) => item.status === 'unanswered').length;
-
   const totalQuestions = questions.length;
   const scorePct = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
 
   const filteredQuestions = analyzedQuestions.filter((item) => {
-    if (filter === 'incorrect') return item.status === 'incorrect';
     if (filter === 'correct') return item.status === 'correct';
+    if (filter === 'incorrect') return item.status === 'incorrect';
     return true;
   });
 
-  const openAITutorForQuestion = (quesItem) => {
-    setActiveQuestion(quesItem);
-    setTutorOpen(true);
-  };
-
   return (
     <AppShell
-      title="Review Test"
-      subtitle={quizDoc?.testTitle ? `${quizDoc.testTitle} • Question-by-question breakdown` : 'Assessment analysis'}
+      title={quizDoc?.testTitle || 'Test Review'}
+      subtitle="Compare your submitted choices against the correct answer key."
       headerRight={
-        <button
-          type="button"
-          onClick={() => navigate('/reviewTest')}
-          className="qnex-btn-secondary py-2 text-xs"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Back to Archive</span>
-        </button>
+        <Button variant="secondary" size="sm" onClick={() => navigate('/reviewTest')}>
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Back to archive</span>
+        </Button>
       }
     >
       {loading ? (
         <div className="space-y-5">
-          <div className="qnex-card flex animate-pulse items-center gap-4 p-6">
-            <Loader2 className="h-5 w-5 animate-spin text-[#2B7DE9]" />
-            <span className="text-sm font-semibold text-[#64748B]">Loading test breakdown...</span>
-          </div>
+          <Card className="flex items-center gap-6 p-6">
+            <Skeleton className="h-24 w-24 rounded-full" />
+            <div className="flex-1 space-y-3">
+              <Skeleton className="h-5 w-52" />
+              <div className="flex gap-2">
+                <Skeleton className="h-7 w-24 rounded-full" />
+                <Skeleton className="h-7 w-24 rounded-full" />
+                <Skeleton className="h-7 w-24 rounded-full" />
+              </div>
+            </div>
+          </Card>
+          <Card className="space-y-3 p-6">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+          </Card>
         </div>
       ) : quizDoc ? (
         <div className="space-y-6">
-          {/* Top Score & Analytics Summary Card */}
-          <section className="qnex-card p-6">
-            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+          {/* Hero Score Summary Card */}
+          <Card className="p-6 sm:p-7">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
               <div className="flex items-center gap-5">
-                <div className="h-24 w-24 shrink-0">
-                  <CircularProgressbar
-                    value={scorePct}
-                    text={`${scorePct}%`}
-                    styles={buildStyles({
-                      textSize: '22px',
-                      textColor: '#0F172A',
-                      pathColor: scorePct >= 75 ? '#10B981' : scorePct >= 45 ? '#3B82F6' : '#FB7185',
-                      trailColor: '#E2E8F0',
-                    })}
-                  />
-                </div>
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#2B7DE9]">
-                    Performance Summary
-                  </span>
-                  <h2 className="mt-0.5 text-xl font-bold text-[#0F172A]">{quizDoc.testTitle}</h2>
-                  <p className="mt-1 text-xs text-[#64748B]">
-                    Score: <strong className="text-[#0F172A]">{correctCount}/{totalQuestions}</strong>
-                    {attemptDoc?.attemptedOn && ` • Attempted on ${attemptDoc.attemptedOn}`}
+                <ScoreRing
+                  value={scorePct}
+                  size={104}
+                  strokeWidth={9}
+                  label={`${scorePct}%`}
+                  sublabel="Accuracy"
+                />
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone="mono">
+                      <Hash className="h-3 w-3 text-[#4F46E5]" aria-hidden="true" />
+                      {quizDoc.test_id}
+                    </Badge>
+                    {attemptDoc?.attemptedOn && (
+                      <Badge tone="default">
+                        <Calendar className="h-3 w-3" aria-hidden="true" />
+                        <span className="font-mono">{attemptDoc.attemptedOn}</span>
+                      </Badge>
+                    )}
+                  </div>
+                  <h2 className="text-lg font-bold text-[#0F172A] sm:text-xl">
+                    Score Summary
+                  </h2>
+                  <p className="text-xs text-[#64748B]">
+                    You answered <strong className="font-mono text-[#0F172A]">{correctCount}</strong> out of{' '}
+                    <strong className="font-mono text-[#0F172A]">{totalQuestions}</strong> questions correctly.
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              {/* Clean Stat Pills */}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:gap-2.5">
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-center">
+                  <p className="text-[11px] font-semibold text-[#64748B]">Total</p>
+                  <p className="mt-0.5 font-mono text-lg font-bold text-[#0F172A]">
+                    {totalQuestions}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-4 py-3 text-center">
+                  <p className="text-[11px] font-semibold text-[#4F46E5]">Score</p>
+                  <p className="mt-0.5 font-mono text-lg font-bold text-[#4F46E5]">
+                    {correctCount}/{totalQuestions}
+                  </p>
+                </div>
                 <div className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-3 text-center">
-                  <p className="text-[11px] font-bold uppercase text-[#059669]">Correct</p>
-                  <p className="mt-0.5 text-xl font-extrabold text-[#059669]">{correctCount}</p>
+                  <p className="text-[11px] font-semibold text-[#059669]">Correct</p>
+                  <p className="mt-0.5 font-mono text-lg font-bold text-[#059669]">
+                    {correctCount}
+                  </p>
                 </div>
                 <div className="rounded-xl border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-center">
-                  <p className="text-[11px] font-bold uppercase text-[#E11D48]">Incorrect</p>
-                  <p className="mt-0.5 text-xl font-extrabold text-[#E11D48]">{incorrectCount}</p>
-                </div>
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-center">
-                  <p className="text-[11px] font-bold uppercase text-[#64748B]">Unanswered</p>
-                  <p className="mt-0.5 text-xl font-extrabold text-[#64748B]">{unansweredCount}</p>
+                  <p className="text-[11px] font-semibold text-[#E11D48]">Incorrect</p>
+                  <p className="mt-0.5 font-mono text-lg font-bold text-[#E11D48]">
+                    {incorrectCount}
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* Filter Pills */}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F5F9] pt-4">
-              <div className="flex flex-wrap items-center gap-2">
-                {[
-                  { id: 'all', label: `All Questions (${totalQuestions})` },
-                  { id: 'incorrect', label: `Incorrect Only (${incorrectCount})` },
-                  { id: 'correct', label: `Correct Only (${correctCount})` },
-                ].map((tab) => (
+            {/* Interactive Filter Pills */}
+            <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[#F1F5F9] pt-4">
+              {[
+                { id: 'all', label: 'All', count: totalQuestions },
+                { id: 'correct', label: 'Correct', count: correctCount },
+                { id: 'incorrect', label: 'Incorrect', count: incorrectCount },
+              ].map((tab) => {
+                const active = filter === tab.id;
+                return (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => setFilter(tab.id)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                      filter === tab.id
-                        ? 'bg-[#3B82F6] text-white shadow-xs'
-                        : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]'
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
+                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A]'
                     }`}
                   >
-                    {tab.label}
+                    <span>{tab.label}</span>
+                    <span
+                      className={`font-mono text-[11px] ${
+                        active ? 'text-white/85' : 'text-[#64748B]'
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
-          </section>
+          </Card>
 
-          {/* Question-by-Question Review Cards */}
+          {/* Question-by-Question Breakdown */}
           <section className="space-y-4">
             {filteredQuestions.length === 0 ? (
-              <div className="qnex-card p-8 text-center text-sm font-medium text-[#64748B]">
-                No questions match this filter.
-              </div>
+              <Card className="p-4">
+                <EmptyState
+                  title="No questions in this filter"
+                  description="Switch back to All to inspect every question in this assessment."
+                  action={
+                    <Button variant="secondary" size="sm" onClick={() => setFilter('all')}>
+                      Show all questions
+                    </Button>
+                  }
+                />
+              </Card>
             ) : (
               filteredQuestions.map((ques, idx) => {
                 const isCorrect = ques.status === 'correct';
                 const isIncorrect = ques.status === 'incorrect';
+                const optionKeys = getOptionKeys(ques.options);
 
                 return (
-                  <article key={`${ques.questionNo}-${idx}`} className="qnex-card overflow-hidden">
+                  <Card
+                    key={`${ques.questionNo}-${idx}`}
+                    className="qnex-card-enter overflow-hidden"
+                  >
                     <div className="p-6">
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
+                        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
                           Question {ques.questionNo}
                         </span>
 
                         {isCorrect ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-3 py-1 text-xs font-bold text-[#059669]">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
+                          <Badge tone="success">
+                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                             Correct
-                          </span>
+                          </Badge>
                         ) : isIncorrect ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF1F2] px-3 py-1 text-xs font-bold text-[#E11D48]">
-                            <XCircle className="h-3.5 w-3.5" />
+                          <Badge tone="danger">
+                            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                             Incorrect
-                          </span>
+                          </Badge>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-3 py-1 text-xs font-bold text-[#64748B]">
-                            <HelpCircle className="h-3.5 w-3.5" />
+                          <Badge tone="default">
+                            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
                             Unanswered
-                          </span>
+                          </Badge>
                         )}
                       </div>
 
@@ -243,16 +292,16 @@ function TestReview() {
                       </h3>
 
                       <div className="mt-4 space-y-2.5">
-                        {['A', 'B', 'C'].map((optKey) => {
+                        {optionKeys.map((optKey) => {
                           const optText = ques.options?.[`option_${optKey}`];
                           const isOptionCorrect = optKey === ques.ans;
                           const isUserChoice = optKey === ques.userAnswer;
 
                           let boxStyle = 'border-[#E2E8F0] bg-white text-[#334155]';
                           if (isOptionCorrect) {
-                            boxStyle = 'border-[#10B981] bg-[#ECFDF5]/80 text-[#065F46] font-semibold';
+                            boxStyle = 'border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46] font-semibold';
                           } else if (isUserChoice && !isOptionCorrect) {
-                            boxStyle = 'border-[#FB7185] bg-[#FFF1F2] text-[#9F1239] font-semibold';
+                            boxStyle = 'border-[#FECDD3] bg-[#FFF1F2] text-[#9F1239] font-semibold';
                           }
 
                           return (
@@ -262,11 +311,11 @@ function TestReview() {
                             >
                               <div className="flex items-center gap-3">
                                 <span
-                                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold ${
                                     isOptionCorrect
-                                      ? 'bg-[#10B981] text-white'
+                                      ? 'bg-[#059669] text-white'
                                       : isUserChoice
-                                        ? 'bg-[#FB7185] text-white'
+                                        ? 'bg-[#E11D48] text-white'
                                         : 'bg-[#F1F5F9] text-[#64748B]'
                                   }`}
                                 >
@@ -275,22 +324,19 @@ function TestReview() {
                                 <span>{optText}</span>
                               </div>
 
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-1.5">
                                 {isUserChoice && (
-                                  <span
-                                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                                      isOptionCorrect
-                                        ? 'bg-[#10B981]/15 text-[#047857]'
-                                        : 'bg-[#FB7185]/20 text-[#BE123C]'
-                                    }`}
+                                  <Badge
+                                    tone={isOptionCorrect ? 'success' : 'danger'}
+                                    className="text-[10px]"
                                   >
-                                    Your Answer
-                                  </span>
+                                    Your answer
+                                  </Badge>
                                 )}
                                 {isOptionCorrect && (
-                                  <span className="rounded-full bg-[#10B981]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#047857]">
-                                    Correct Answer
-                                  </span>
+                                  <Badge tone="success" className="text-[10px]">
+                                    Correct key
+                                  </Badge>
                                 )}
                               </div>
                             </div>
@@ -299,58 +345,34 @@ function TestReview() {
                       </div>
                     </div>
 
-                    {/* Built-in Explanation & AI Deep-Dive Bar */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-3">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
-                        <Sparkles className="h-3.5 w-3.5 text-[#6366F1]" />
-                        Want a step-by-step breakdown with source citations?
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => openAITutorForQuestion(ques)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#EFF6FF] px-3 py-1.5 text-xs font-semibold text-[#2563EB] transition-colors hover:bg-[#DBEAFE]"
-                      >
-                        <Bot className="h-3.5 w-3.5" />
-                        <span>Explain with AI Tutor</span>
-                      </button>
-                    </div>
-                  </article>
+                    {/* Optional extension slot (renders null until AI/RAG explanations are ready) */}
+                    <ReviewCardFooter question={ques} attempt={attemptDoc} quiz={quizDoc} />
+                  </Card>
                 );
               })
             )}
           </section>
 
           <div className="flex justify-center pt-2">
-            <button
-              type="button"
-              onClick={() => navigate('/reviewTest')}
-              className="qnex-btn-primary px-6"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Back to Review Page</span>
-            </button>
+            <Button variant="secondary" onClick={() => navigate('/reviewTest')}>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Return to Review Archive</span>
+            </Button>
           </div>
         </div>
       ) : (
-        <div className="qnex-card p-8 text-center">
-          <p className="text-sm font-semibold text-[#0F172A]">Could not load this test review.</p>
-          <button
-            type="button"
-            onClick={() => navigate('/reviewTest')}
-            className="qnex-btn-primary mt-4"
-          >
-            Return to Review Archive
-          </button>
-        </div>
+        <Card className="p-4">
+          <EmptyState
+            title="Could not load review"
+            description="We could not locate the submission or question set for this assessment."
+            action={
+              <Button variant="primary" size="sm" onClick={() => navigate('/reviewTest')}>
+                Back to archive
+              </Button>
+            }
+          />
+        </Card>
       )}
-
-      {/* Citation Review Mode Drawer */}
-      <AITutorDrawer
-        isOpen={tutorOpen}
-        onClose={() => setTutorOpen(false)}
-        mode="citation"
-        questionContext={activeQuestion}
-      />
     </AppShell>
   );
 }

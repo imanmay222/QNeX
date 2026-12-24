@@ -2,41 +2,39 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import Cookies from 'js-cookie';
 import { Link, useNavigate } from 'react-router-dom';
-import Snackbar from '@mui/material/Snackbar';
-import Alert from '@mui/material/Alert';
-import IconButton from '@mui/material/IconButton';
-import CloseIcon from '@mui/icons-material/Close';
 import {
   ArrowRight,
   BarChart3,
-  Bot,
-  CheckSquare,
+  CheckCircle2,
   Eye,
   EyeOff,
-  FileCheck2,
-  Loader2,
   Lock,
+  Sparkles,
   User,
 } from 'lucide-react';
+import { AuthBackground, Button, Input, useToast } from './ui';
 
 function Login() {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [msg, setMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [shakeKey, setShakeKey] = useState(0);
   const [data, setData] = useState({
     Username: '',
     Password: '',
   });
 
-  const handleClose = (event, reason) => {
-    if (reason === 'clickaway') return;
-    setOpen(false);
+  const triggerError = (message) => {
+    setErrorMsg(message);
+    setShakeKey((k) => k + 1);
+    toast(message, 'error');
   };
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
+    if (errorMsg) setErrorMsg('');
     setData((currData) => ({
       ...currData,
       [name]: value,
@@ -46,207 +44,210 @@ function Login() {
   const handleSubmit_ = async (event) => {
     event.preventDefault();
     if (loading) return;
+
+    if (!data.Username.trim() || !data.Password) {
+      triggerError('Please enter both your username and password.');
+      return;
+    }
+
     setLoading(true);
+    setErrorMsg('');
     try {
       const response = await axios.post('http://localhost:8080/loginUser', data, {
         withCredentials: true,
       });
 
       if (!response.data.flag) {
-        setMsg(response.data.message || 'Invalid credentials');
-        setOpen(true);
+        triggerError(response.data.message || 'Invalid credentials');
         return;
       } else if (response.data.login === 'true') {
         Cookies.set('login', response.data.login);
         Cookies.set('username', response.data.username);
         Cookies.set('name', response.data.name);
+        toast(`Welcome back, ${response.data.name || response.data.username}.`, 'success');
         navigate('/dashboard');
         return;
       } else {
-        setMsg('Login before you proceed');
-        setOpen(true);
+        triggerError('Login before you proceed');
       }
       setData({ Username: '', Password: '' });
     } catch (err) {
       console.error(err);
-      setMsg('Unable to sign in right now. Please try again.');
-      setOpen(true);
+      triggerError('Unable to sign in right now. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
-  const action = (
-    <IconButton size="small" aria-label="close" color="inherit" onClick={handleClose}>
-      <CloseIcon fontSize="small" />
-    </IconButton>
-  );
-
-  const featurePills = [
-    { label: 'Tests', icon: <CheckSquare className="h-3.5 w-3.5 text-[#2B7DE9]" /> },
-    { label: 'Review', icon: <FileCheck2 className="h-3.5 w-3.5 text-[#2B7DE9]" /> },
-    { label: 'Analytics', icon: <BarChart3 className="h-3.5 w-3.5 text-[#2B7DE9]" /> },
-    { label: 'AI Tutor', icon: <Bot className="h-3.5 w-3.5 text-[#2B7DE9]" /> },
+  const highlights = [
+    {
+      icon: CheckCircle2,
+      title: 'Distraction-free testing',
+      desc: 'Focused exam mode with keyboard shortcuts and live timers.',
+    },
+    {
+      icon: Sparkles,
+      title: 'AI-assisted authoring',
+      desc: 'Generate structured quizzes quickly from a topic prompt.',
+    },
+    {
+      icon: BarChart3,
+      title: 'Clear score breakdowns',
+      desc: 'Track attempts over time and review every answer side by side.',
+    },
   ];
 
   return (
-    <div
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4F7FB] px-4 py-10 sm:px-6 lg:px-12"
-      style={{
-        backgroundImage:
-          'radial-gradient(circle at 20% 30%, rgba(59, 130, 246, 0.08), transparent 50%)',
-      }}
-    >
-      <div className="qnex-dot-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 sm:px-6 lg:px-10">
+      <AuthBackground />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-12 lg:flex-row lg:items-center lg:justify-between">
-        {/* Left Brand & Value Column (55% on desktop) */}
-        <section className="w-full space-y-6 lg:w-[55%]" aria-label="QNeX welcome">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2B7DE9] to-[#1D63DC] text-xl font-extrabold text-white shadow-[0_6px_18px_rgba(43,125,233,0.3)]">
+      <div className="relative z-10 mx-auto grid w-full max-w-5xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Left: Editorial Brand Showcase */}
+        <section className="space-y-7 lg:col-span-6" aria-label="QNeX overview">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/80 bg-white/70 px-3 py-1.5 shadow-[0_2px_10px_rgba(15,23,42,0.04)] backdrop-blur-md">
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#4F46E5] text-xs font-extrabold text-white">
               Q
-            </div>
-            <span className="text-xs font-bold uppercase tracking-widest text-[#2B7DE9]">
+            </span>
+            <span className="font-mono text-[11px] font-semibold tracking-wider text-[#334155]">
               QNEX WORKSPACE
             </span>
           </div>
 
-          <div className="space-y-4">
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-[#0F172A] lg:text-5xl">
-              Smart test management for focused learning.
+          <div className="space-y-3.5">
+            <h1 className="text-4xl font-extrabold leading-[1.08] tracking-[-0.035em] text-[#0F172A] sm:text-[46px]">
+              Assessments crafted for{' '}
+              <span className="text-[#4F46E5]">deep focus.</span>
             </h1>
-            <p className="max-w-lg text-base leading-relaxed text-[#475569]">
-              Create AI-assisted assessments, practice with instant feedback, and organize every quiz in one polished workspace.
+            <p className="max-w-md text-[15px] leading-relaxed text-[#475569]">
+              Build crisp quizzes, run timed practice sessions, and review every result in a calm, high-contrast workspace.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            {featurePills.map((pill) => (
-              <span
-                key={pill.label}
-                className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#334155] shadow-xs"
-              >
-                {pill.icon}
-                <span>{pill.label}</span>
-              </span>
-            ))}
+          <div className="hidden space-y-4 pt-2 sm:block">
+            {highlights.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/75 text-[#4F46E5] shadow-xs backdrop-blur-sm">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-[#0F172A]">{item.title}</p>
+                    <p className="text-xs text-[#64748B]">{item.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
 
-        {/* Right Auth Card (45% on desktop) */}
-        <section className="flex w-full justify-center lg:w-[45%] lg:justify-end">
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-8 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
-            <div className="flex justify-end">
-              <p className="text-xs font-medium text-[#64748B]">
-                New to QNeX?{' '}
-                <Link
-                  to="/signup"
-                  className="font-bold text-[#2B7DE9] transition-colors hover:text-[#1D63DC] hover:underline"
-                >
-                  Sign Up
-                </Link>
+        {/* Right: Elevated Frosted Auth Card */}
+        <section className="flex w-full justify-center lg:col-span-6 lg:justify-end">
+          <div
+            key={shakeKey}
+            className={`w-full max-w-[420px] rounded-2xl border border-white/70 bg-white/85 p-7 shadow-[0_24px_60px_-22px_rgba(15,23,42,0.18),0_2px_6px_rgba(15,23,42,0.04)] backdrop-blur-xl sm:p-8 ${
+              shakeKey > 0 ? 'qnex-shake' : 'qnex-page-enter'
+            }`}
+          >
+            {/* Sliding Login / Sign Up Switcher */}
+            <div className="relative grid grid-cols-2 rounded-xl border border-[#E2E8F0] bg-[#F1F5F9]/80 p-1">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1 top-1 h-[calc(100%-8px)] w-[calc(50%-4px)] rounded-lg bg-white shadow-[0_1px_3px_rgba(15,23,42,0.08)] transition-transform duration-200 ease-out"
+                style={{ transform: 'translateX(0%)' }}
+              />
+              <span className="relative z-10 py-2 text-center text-xs font-bold text-[#0F172A]">
+                Login
+              </span>
+              <Link
+                to="/signup"
+                className="relative z-10 py-2 text-center text-xs font-semibold text-[#64748B] transition-colors hover:text-[#0F172A]"
+              >
+                Sign Up
+              </Link>
+            </div>
+
+            <div className="mt-6">
+              <h2 className="text-xl font-bold tracking-[-0.025em] text-[#0F172A]">
+                Welcome back
+              </h2>
+              <p className="mt-1 text-xs text-[#64748B]">
+                Sign in with your QNeX username to continue.
               </p>
             </div>
 
-            <div className="mt-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#2B7DE9]">
-                WELCOME BACK
-              </p>
-              <h2 className="mt-1 text-2xl font-bold text-[#0F172A]">Login</h2>
-            </div>
-
-            <form onSubmit={handleSubmit_} className="mt-6 space-y-4">
-              <div>
-                <label
-                  htmlFor="login-username"
-                  className="mb-1.5 block text-xs font-semibold text-[#334155]"
-                >
-                  Username
-                </label>
-                <div className="relative">
-                  <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
-                  <input
-                    id="login-username"
-                    type="text"
-                    name="Username"
-                    value={data.Username}
-                    onChange={handleInputChange}
-                    placeholder="Enter your username"
-                    autoComplete="username"
-                    required
-                    className="qnex-input pl-10"
-                  />
-                </div>
+            {errorMsg && (
+              <div
+                role="alert"
+                className="mt-4 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] px-3.5 py-2.5 text-xs font-medium text-[#BE123C]"
+              >
+                {errorMsg}
               </div>
+            )}
 
-              <div>
-                <label
-                  htmlFor="login-password"
-                  className="mb-1.5 block text-xs font-semibold text-[#334155]"
-                >
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
-                  <input
-                    id="login-password"
-                    type={showPassword ? 'text' : 'password'}
-                    name="Password"
-                    value={data.Password}
-                    onChange={handleInputChange}
-                    placeholder="Enter your password"
-                    autoComplete="current-password"
-                    required
-                    className="qnex-input pl-10 pr-10"
-                  />
+            <form onSubmit={handleSubmit_} className="mt-5 space-y-4" noValidate>
+              <Input
+                id="login-username"
+                label="Username"
+                icon={User}
+                type="text"
+                name="Username"
+                value={data.Username}
+                onChange={handleInputChange}
+                placeholder="Enter your username"
+                autoComplete="username"
+                required
+              />
+
+              <Input
+                id="login-password"
+                label="Password"
+                icon={Lock}
+                type={showPassword ? 'text' : 'password'}
+                name="Password"
+                value={data.Password}
+                onChange={handleInputChange}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                required
+                trailing={
                   <button
                     type="button"
                     onClick={() => setShowPassword((show) => !show)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#64748B] transition-colors hover:text-[#0F172A]"
+                    className="rounded-lg p-1 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A]"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
-                </div>
-              </div>
+                }
+              />
 
-              <button
+              <Button
                 type="submit"
-                disabled={loading}
-                className="qnex-btn-primary group mt-2 w-full py-3"
+                variant="primary"
+                size="lg"
+                loading={loading}
+                className="group mt-1 w-full"
               >
-                {loading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Signing in...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Login</span>
-                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                  </>
+                <span>{loading ? 'Signing in...' : 'Sign in to QNeX'}</span>
+                {!loading && (
+                  <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                 )}
-              </button>
+              </Button>
             </form>
 
-            <p className="mt-6 text-center text-xs text-[#94A3B8]">
-              Secure workspace session • Powered by QNeX
+            <p className="mt-6 text-center text-xs text-[#64748B]">
+              New to QNeX?{' '}
+              <Link
+                to="/signup"
+                className="font-semibold text-[#4F46E5] transition-colors hover:text-[#4338CA] hover:underline"
+              >
+                Create an account
+              </Link>
             </p>
           </div>
         </section>
       </div>
-
-      <Snackbar
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-        open={open}
-        autoHideDuration={6000}
-        onClose={handleClose}
-        action={action}
-      >
-        <Alert variant="filled" severity="error" sx={{ width: '100%' }}>
-          {msg}
-        </Alert>
-      </Snackbar>
     </div>
   );
 }

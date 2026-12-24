@@ -1,32 +1,40 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Compass } from 'lucide-react';
+import { AuthBackground, Badge, Button, Card } from './ui';
 
 const NotFoundPage = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F4F7FB] px-4 py-12 text-[#0F172A]">
-      <div className="qnex-card w-full max-w-md p-8 text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2B7DE9]">
-          <Compass className="h-7 w-7" />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-12">
+      <AuthBackground />
+      <Card className="qnex-page-enter relative z-10 w-full max-w-md border-white/70 bg-white/85 p-8 text-center backdrop-blur-xl">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#C7D2FE] bg-[#EEF2FF] text-[#4F46E5]">
+          <Compass className="h-6 w-6" aria-hidden="true" />
         </span>
-        <p className="mt-4 text-xs font-bold uppercase tracking-widest text-[#2B7DE9]">
-          Error 404
-        </p>
-        <h1 className="mt-1 text-3xl font-extrabold text-[#0F172A]">Page Not Found</h1>
+        <div className="mt-4">
+          <Badge tone="mono">ERROR 404</Badge>
+        </div>
+        <h1 className="mt-3 text-2xl font-bold tracking-[-0.03em] text-[#0F172A]">
+          Page not found
+        </h1>
         <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-          The page or quiz session you requested could not be located. Return to your QNeX workspace to continue.
+          The route or assessment session you requested does not exist. Head back to your QNeX workspace.
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Link to="/dashboard" className="qnex-btn-primary">
-            <ArrowLeft className="h-4 w-4" />
-            <span>Return to Dashboard</span>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+          <Link to="/dashboard">
+            <Button variant="primary">
+              <ArrowLeft className="h-4 w-4" />
+              <span>Dashboard</span>
+            </Button>
           </Link>
-          <Link to="/" className="qnex-btn-secondary">
-            <span>Go to Login</span>
+          <Link to="/">
+            <Button variant="secondary">
+              <span>Login</span>
+            </Button>
           </Link>
         </div>
-      </div>
+      </Card>
     </div>
   );
 };

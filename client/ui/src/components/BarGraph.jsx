@@ -27,13 +27,13 @@ function BarGraph({ barData_ = {} }) {
     labels,
     datasets: [
       {
-        label: 'No. of Tests Attempted',
+        label: 'Attempts',
         data: values,
-        backgroundColor: '#2DD4BF',
-        hoverBackgroundColor: '#14B8A6',
-        borderRadius: { topLeft: 10, topRight: 10, bottomLeft: 0, bottomRight: 0 },
+        backgroundColor: '#4F46E5',
+        hoverBackgroundColor: '#4338CA',
+        borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 0, bottomRight: 0 },
         borderSkipped: false,
-        maxBarThickness: 44,
+        maxBarThickness: 40,
       },
     ],
   };
@@ -43,20 +43,7 @@ function BarGraph({ barData_ = {} }) {
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        position: 'top',
-        align: 'end',
-        labels: {
-          usePointStyle: true,
-          pointStyle: 'circle',
-          boxWidth: 8,
-          boxHeight: 8,
-          color: '#475569',
-          font: {
-            family: "'Plus Jakarta Sans', 'Inter', sans-serif",
-            size: 12,
-            weight: 600,
-          },
-        },
+        display: false,
       },
       tooltip: {
         backgroundColor: '#0F172A',
@@ -77,8 +64,8 @@ function BarGraph({ barData_ = {} }) {
         ticks: {
           color: '#64748B',
           font: {
-            family: "'Plus Jakarta Sans', 'Inter', sans-serif",
-            size: 12,
+            family: "'JetBrains Mono', ui-monospace, monospace",
+            size: 11,
             weight: 600,
           },
         },
@@ -96,8 +83,8 @@ function BarGraph({ barData_ = {} }) {
           precision: 0,
           color: '#64748B',
           font: {
-            family: "'Plus Jakarta Sans', 'Inter', sans-serif",
-            size: 12,
+            family: "'JetBrains Mono', ui-monospace, monospace",
+            size: 11,
           },
         },
       },

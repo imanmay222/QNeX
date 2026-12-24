@@ -6,6 +6,7 @@ import {
   Legend,
 } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
+import { EmptyState } from './ui';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -16,26 +17,25 @@ function PieChart({ attempted = 0, notAttempted = 0 }) {
 
   if (!hasData) {
     return (
-      <div className="flex h-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] p-6 text-center">
-        <div className="h-24 w-24 rounded-full border-[10px] border-[#E2E8F0]" />
-        <p className="mt-3 text-xs font-semibold text-[#64748B]">
-          No assessment activity recorded yet
-        </p>
-      </div>
+      <EmptyState
+        title="No activity yet"
+        description="Complete your first quiz to visualize attempted vs. remaining tests."
+        className="h-[245px] py-6"
+      />
     );
   }
 
   const pieData = {
-    labels: ['Test Attempted', 'Test Not Attempted'],
+    labels: ['Attempted', 'Remaining'],
     datasets: [
       {
-        label: 'Tests',
+        label: 'Quizzes',
         data: [safeAttempted, safeNotAttempted],
-        backgroundColor: ['#3B82F6', '#FB7185'],
-        hoverBackgroundColor: ['#2563EB', '#F43F5E'],
+        backgroundColor: ['#4F46E5', '#CBD5E1'],
+        hoverBackgroundColor: ['#4338CA', '#94A3B8'],
         borderColor: '#FFFFFF',
         borderWidth: 3,
-        hoverOffset: 6,
+        hoverOffset: 5,
       },
     ],
   };
@@ -43,7 +43,7 @@ function PieChart({ attempted = 0, notAttempted = 0 }) {
   const pieOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    cutout: '58%',
+    cutout: '66%',
     plugins: {
       legend: {
         position: 'bottom',
@@ -51,8 +51,8 @@ function PieChart({ attempted = 0, notAttempted = 0 }) {
           padding: 18,
           usePointStyle: true,
           pointStyle: 'circle',
-          boxWidth: 10,
-          boxHeight: 10,
+          boxWidth: 8,
+          boxHeight: 8,
           color: '#475569',
           font: {
             family: "'Plus Jakarta Sans', 'Inter', sans-serif",

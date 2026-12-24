@@ -4,17 +4,19 @@ import Cookies from 'js-cookie';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  Award,
   Calendar,
   CheckCircle2,
+  ClipboardCheck,
   ClipboardList,
-  FileText,
   Layers,
+  PlayCircle,
+  PlusSquare,
   Sparkles,
 } from 'lucide-react';
 import { AppShell } from './AppShell';
 import { PieChart } from './PieChart';
 import { BarGraph } from './BarGraph';
+import { Badge, Button, Card, CountUp, EmptyState, Skeleton } from './ui';
 
 function countAttemptedTests(tests = []) {
   const attemptedTestList = {};
@@ -51,10 +53,44 @@ function countAttemptedTests(tests = []) {
 
 function getFormattedDate() {
   const date = new Date();
-  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
-  return `${days[date.getDay()]}, ${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+  return date.toLocaleDateString('en-US', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 }
+
+const QUICK_ACTIONS = [
+  {
+    title: 'Create Test',
+    desc: 'Build a structured quiz manually.',
+    to: '/createTest',
+    icon: PlusSquare,
+    iconBg: 'bg-[#EEF2FF] text-[#4F46E5]',
+  },
+  {
+    title: 'Generate with AI',
+    desc: 'Draft questions from a topic prompt.',
+    to: '/createTest?mode=ai',
+    icon: Sparkles,
+    iconBg: 'bg-[#F0F9FF] text-[#0284C7]',
+  },
+  {
+    title: 'Attend Test',
+    desc: 'Launch a timed quiz with a Test ID.',
+    to: '/attendTest',
+    icon: PlayCircle,
+    iconBg: 'bg-[#ECFDF5] text-[#059669]',
+  },
+  {
+    title: 'Review History',
+    desc: 'Inspect scores and answer breakdowns.',
+    to: '/reviewTest',
+    icon: ClipboardCheck,
+    iconBg: 'bg-[#F1F5F9] text-[#334155]',
+  },
+];
 
 function Dashboard() {
   const [attempted, setAttempted] = useState(0);
@@ -137,123 +173,135 @@ function Dashboard() {
     totalQuizzes > 0 ? Math.min(100, Math.round((attemptedCount / totalQuizzes) * 100)) : 0;
 
   return (
-    <AppShell title="Dashboard" subtitle="Workspace overview">
+    <AppShell
+      title={`Welcome back, ${userName}`}
+      subtitle="Your assessment workspace at a glance."
+      headerRight={
+        <Badge tone="default" className="py-1.5 px-3 font-medium">
+          <Calendar className="h-3.5 w-3.5 text-[#4F46E5]" aria-hidden="true" />
+          <span className="font-mono text-[11px]">{getFormattedDate()}</span>
+        </Badge>
+      }
+    >
       <div className="space-y-6">
-        {/* 1. Welcome Banner Card */}
-        <section className="qnex-card flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-xl font-bold text-[#0F172A]">
-              Welcome Back, {userName}!
-            </h2>
-            <p className="mt-1 text-sm text-[#64748B]">
-              Track your assessment progress, revisit completed quizzes, and stay ahead of your study goals.
-            </p>
-          </div>
-          <div className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#334155] sm:self-auto">
-            <Calendar className="h-4 w-4 text-[#2B7DE9]" />
-            <span>{getFormattedDate()}</span>
-          </div>
+        {/* 1. Quick Actions */}
+        <section aria-label="Quick actions" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {QUICK_ACTIONS.map((action) => {
+            const Icon = action.icon;
+            return (
+              <Link key={action.title} to={action.to} className="group block">
+                <Card interactive className="flex h-full flex-col justify-between p-4.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${action.iconBg}`}
+                    >
+                      <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                    </span>
+                    <ArrowRight
+                      className="h-4 w-4 text-[#94A3B8] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[#4F46E5]"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <div className="mt-4">
+                    <h2 className="text-sm font-bold text-[#0F172A]">{action.title}</h2>
+                    <p className="mt-0.5 text-xs text-[#64748B]">{action.desc}</p>
+                  </div>
+                </Card>
+              </Link>
+            );
+          })}
         </section>
 
-        {/* 2. KPI Metric Strip */}
-        <section className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        {/* 2. KPI Metrics Strip (wired to /getData -> { Q, T }) */}
+        <section aria-label="Workspace statistics" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {loading ? (
             [0, 1, 2].map((idx) => (
-              <div key={idx} className="qnex-card animate-pulse p-5">
+              <Card key={idx} className="p-5">
                 <div className="flex items-center justify-between">
                   <div className="space-y-2.5">
-                    <div className="h-3 w-28 rounded bg-[#E2E8F0]" />
-                    <div className="h-8 w-14 rounded bg-[#E2E8F0]" />
+                    <Skeleton className="h-3 w-24" />
+                    <Skeleton className="h-8 w-16" />
                   </div>
-                  <div className="h-11 w-11 rounded-xl bg-[#F1F5F9]" />
+                  <Skeleton className="h-10 w-10 rounded-xl" />
                 </div>
-              </div>
+              </Card>
             ))
           ) : (
             <>
-              <div className="qnex-card-interactive flex items-center justify-between p-5">
+              <Card className="flex items-center justify-between p-5">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                    Tests Attempted
-                  </p>
-                  <p className="mt-2 text-3xl font-extrabold text-[#0F172A]">
-                    {attemptedCount}
+                  <p className="text-xs font-semibold text-[#64748B]">Tests Attempted</p>
+                  <p className="mt-1.5 font-mono text-3xl font-bold tracking-tight text-[#0F172A]">
+                    <CountUp value={attemptedCount} />
                   </p>
                 </div>
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#3B82F6]">
-                  <CheckCircle2 className="h-6 w-6" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#4F46E5]">
+                  <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                 </span>
-              </div>
+              </Card>
 
-              <div className="qnex-card-interactive flex items-center justify-between p-5">
+              <Card className="flex items-center justify-between p-5">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                    Tests Available
-                  </p>
-                  <p className="mt-2 text-3xl font-extrabold text-[#0F172A]">
-                    {remainingCount}
+                  <p className="text-xs font-semibold text-[#64748B]">Tests Remaining</p>
+                  <p className="mt-1.5 font-mono text-3xl font-bold tracking-tight text-[#0F172A]">
+                    <CountUp value={remainingCount} />
                   </p>
                 </div>
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#14B8A6]">
-                  <ClipboardList className="h-6 w-6" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#059669]">
+                  <ClipboardList className="h-5 w-5" aria-hidden="true" />
                 </span>
-              </div>
+              </Card>
 
-              <div className="qnex-card-interactive flex items-center justify-between p-5">
+              <Card className="flex items-center justify-between p-5">
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                      Total Quizzes
-                    </p>
-                    <span className="rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-bold text-[#6366F1]">
-                      {completionRate}% done
-                    </span>
+                    <p className="text-xs font-semibold text-[#64748B]">Total Quizzes</p>
+                    <Badge tone="primary" className="font-mono text-[10px]">
+                      {completionRate}%
+                    </Badge>
                   </div>
-                  <p className="mt-2 text-3xl font-extrabold text-[#0F172A]">
-                    {totalQuizzes}
+                  <p className="mt-1.5 font-mono text-3xl font-bold tracking-tight text-[#0F172A]">
+                    <CountUp value={totalQuizzes} />
                   </p>
                 </div>
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#6366F1]">
-                  <Layers className="h-6 w-6" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F0F9FF] text-[#0284C7]">
+                  <Layers className="h-5 w-5" aria-hidden="true" />
                 </span>
-              </div>
+              </Card>
             </>
           )}
         </section>
 
-        {/* 3. Middle Analytics & Activity Grid */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left Card — Attempt Overview */}
-          <div className="qnex-card flex flex-col p-6 lg:col-span-5">
+        {/* 3. Analytics & Recent Attempts */}
+        <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <Card className="flex flex-col p-6 lg:col-span-5">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-base font-semibold text-[#0F172A]">Attempt Overview</h3>
-              <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB]">
-                Live Ratio
-              </span>
+              <div>
+                <h2 className="text-sm font-bold text-[#0F172A]">Completion Ratio</h2>
+                <p className="text-xs text-[#64748B]">Attempted vs. remaining pool</p>
+              </div>
+              <Badge tone="primary">Live</Badge>
             </div>
             {loading ? (
-              <div className="flex h-[245px] animate-pulse items-center justify-center">
-                <div className="h-44 w-44 rounded-full bg-[#F1F5F9]" />
+              <div className="flex h-[245px] items-center justify-center">
+                <Skeleton className="h-44 w-44 rounded-full" />
               </div>
             ) : (
               <PieChart attempted={attemptedCount} notAttempted={remainingCount} />
             )}
-          </div>
+          </Card>
 
-          {/* Right Card — Tests Attempted List */}
-          <div className="qnex-card flex flex-col p-6 lg:col-span-7">
+          <Card className="flex flex-col p-6 lg:col-span-7">
             <div className="mb-4 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <h3 className="text-base font-semibold text-[#0F172A]">Tests Attempted</h3>
-                <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-semibold text-[#2563EB]">
-                  {Array.isArray(test) ? test.length : 0}
-                </span>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-bold text-[#0F172A]">Recent Attempts</h2>
+                <Badge tone="mono">{Array.isArray(test) ? test.length : 0}</Badge>
               </div>
               <Link
                 to="/attendTest"
-                className="text-xs font-semibold text-[#2B7DE9] transition-colors hover:text-[#1D63DC]"
+                className="text-xs font-semibold text-[#4F46E5] transition-colors hover:text-[#4338CA]"
               >
-                + Take New Test
+                Attend quiz →
               </Link>
             </div>
 
@@ -262,110 +310,92 @@ function Dashboard() {
                 {[0, 1, 2].map((idx) => (
                   <div
                     key={idx}
-                    className="flex animate-pulse items-center justify-between rounded-xl border border-[#F1F5F9] bg-[#F8FAFC] p-3.5"
+                    className="flex items-center justify-between rounded-xl border border-[#F1F5F9] p-3.5"
                   >
-                    <div className="h-4 w-48 rounded bg-[#E2E8F0]" />
-                    <div className="h-7 w-24 rounded-full bg-[#E2E8F0]" />
+                    <div className="space-y-2">
+                      <Skeleton className="h-3.5 w-44" />
+                      <Skeleton className="h-3 w-28" />
+                    </div>
+                    <Skeleton className="h-8 w-20 rounded-lg" />
                   </div>
                 ))}
               </div>
             ) : Array.isArray(test) && test.length > 0 ? (
-              <div className="max-h-[300px] divide-y divide-[#F1F5F9] overflow-y-auto pr-1">
-                {test.map(({ testTitle, test_id, score, totalScore, attemptedOn }, i) => (
-                  <div
-                    key={`${test_id}-${i}`}
-                    className="flex items-center justify-between gap-3 py-3 transition-colors first:pt-1 last:pb-1 hover:bg-[#F8FAFC]/80"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#3B82F6]">
-                        <FileText className="h-4 w-4" />
-                      </span>
+              <div className="max-h-[270px] divide-y divide-[#F1F5F9] overflow-y-auto pr-1">
+                {test.map(({ testTitle, test_id, score, totalScore, attemptedOn }, i) => {
+                  const pct =
+                    Number(totalScore) > 0
+                      ? Math.round(((Number(score) || 0) / Number(totalScore)) * 100)
+                      : 0;
+                  const scoreTone = pct >= 75 ? 'success' : pct >= 45 ? 'primary' : 'danger';
+
+                  return (
+                    <div
+                      key={`${test_id}-${i}`}
+                      className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1"
+                    >
                       <div className="min-w-0">
-                        <p className="line-clamp-1 text-sm font-medium text-[#1E293B]">
+                        <p className="truncate text-sm font-semibold text-[#0F172A]">
                           {testTitle}
                         </p>
-                        <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#94A3B8]">
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+                          <span className="font-mono text-[11px] font-medium text-[#475569]">
+                            {test_id}
+                          </span>
                           {score !== undefined && totalScore !== undefined && (
-                            <span className="inline-flex items-center gap-1 font-semibold text-[#475569]">
-                              <Award className="h-3 w-3 text-[#2DD4BF]" />
-                              Score: {score}/{totalScore}
+                            <Badge tone={scoreTone} className="font-mono text-[10px]">
+                              {score}/{totalScore}
+                            </Badge>
+                          )}
+                          {attemptedOn && (
+                            <span className="font-mono text-[11px] text-[#94A3B8]">
+                              {attemptedOn}
                             </span>
                           )}
-                          {attemptedOn && <span>• {attemptedOn}</span>}
-                        </p>
+                        </div>
                       </div>
+
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => reviewTest(test_id)}
+                        className="shrink-0"
+                      >
+                        Review
+                      </Button>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => reviewTest(test_id)}
-                      className="shrink-0 rounded-full bg-[#3B82F6] px-4 py-1.5 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:bg-[#2563EB] active:scale-[0.98]"
-                    >
-                      Review Test
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
-              <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] p-8 text-center">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EFF6FF] text-[#3B82F6]">
-                  <Sparkles className="h-5 w-5" />
-                </span>
-                <p className="mt-3 text-sm font-semibold text-[#0F172A]">
-                  No tests attempted yet
-                </p>
-                <p className="mt-1 max-w-xs text-xs text-[#64748B]">
-                  Enter a quiz code to complete your first assessment and unlock detailed analytics.
-                </p>
-                <Link to="/attendTest" className="qnex-btn-primary mt-4 rounded-full px-5 py-2 text-xs">
-                  <span>Take Your First Test</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+              <EmptyState
+                title="No attempts recorded yet"
+                description="Enter a Test ID to complete your first assessment and unlock score breakdowns."
+                className="flex-1 py-8"
+                action={
+                  <Link to="/attendTest">
+                    <Button variant="primary" size="sm">
+                      <span>Take your first test</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </Link>
+                }
+              />
             )}
-          </div>
+          </Card>
         </section>
 
-        {/* 4. Bottom Row */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left Card — Brand & Quote Card */}
-          <div className="qnex-card flex flex-col items-center justify-center p-8 text-center lg:col-span-5">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#2B7DE9] to-[#1D63DC] text-base font-extrabold text-white shadow-sm">
-                Q
-              </span>
-              <span className="text-2xl font-extrabold tracking-tight text-[#2B7DE9]">
-                QNeX
-              </span>
+        {/* 4. Monthly Progress */}
+        <Card className="p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-bold text-[#0F172A]">Monthly Progress</h2>
+              <p className="text-xs text-[#64748B]">Completed assessments over the last 4 months</p>
             </div>
-
-            <blockquote className="mt-4 max-w-sm text-sm italic leading-relaxed text-[#475569]">
-              “Learning is not attained by chance, it must be sought for with ardor and attended to with diligence.”
-            </blockquote>
-
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-              <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-1 text-xs font-semibold text-[#334155]">
-                Attempted: {attemptedCount}
-              </span>
-              <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-1 text-xs font-semibold text-[#334155]">
-                Total Quizzes: {totalQuizzes}
-              </span>
-            </div>
+            <Badge tone="mono">4M</Badge>
           </div>
-
-          {/* Right Card — Monthly Progress */}
-          <div className="qnex-card flex flex-col p-6 lg:col-span-7">
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-base font-semibold text-[#0F172A]">Monthly Progress</h3>
-              <span className="text-xs font-medium text-[#94A3B8]">Last 4 months</span>
-            </div>
-            {loading ? (
-              <div className="h-[245px] animate-pulse rounded-xl bg-[#F8FAFC]" />
-            ) : (
-              <BarGraph barData_={testData} />
-            )}
-          </div>
-        </section>
+          {loading ? <Skeleton className="h-[245px] w-full rounded-xl" /> : <BarGraph barData_={testData} />}
+        </Card>
       </div>
     </AppShell>
   );
