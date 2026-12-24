@@ -14,14 +14,15 @@ async function createTest(test) {
             description: test.description,
             duration: test.duration,
             test_id: test.test_id,
-            createdOn: test.createdOn,
+            createdOn: getDateToday(),
             questions_: test.questions_.map((q) => ({
                 question: q.question,
                 questionNo: q.questionNo,
                 options: {
                     option_A: q.options.option_A,
                     option_B: q.options.option_B,
-                    option_C: q.options.option_C
+                    option_C: q.options.option_C,
+                    option_D: q.options.option_D,
                 },
                 ans: q.ans
             }))

@@ -1,11 +1,13 @@
 from fastapi import FastAPI
-
+from router import quiz_route as qr
 
 
 app=FastAPI()
 
 
+app.include_router(qr.router)
 
-@app.get("/test_server")
-async def root():
-    return {"Message":"Welcome to QNeX RAG Server"}
+
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy"}

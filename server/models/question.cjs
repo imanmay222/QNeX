@@ -42,6 +42,10 @@ const questionSchema = new mongoose.Schema({
                 type: String,
                 required: true
             },
+            option_D:{
+                type:String,
+                required:true
+            },
         },
         ans: {
             type: String,
@@ -53,18 +57,3 @@ const questionSchema = new mongoose.Schema({
 const Question = new mongoose.model("Question", questionSchema);
 
 module.exports = Question;
-
-
-// testTitle: "",
-//         description: "",
-//         duration: "",
-//         test_id:"",
-//         questions_: [{
-//             question: "",
-//             options: {
-//                 option_A: "",
-//                 option_B: "",
-//                 option_C: "",
-//             },
-//             ans: ""
-//         }]

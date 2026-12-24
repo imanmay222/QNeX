@@ -920,7 +920,7 @@ function CreateTest() {
                   Answer Options
                 </span>
 
-                {['A', 'B', 'C'].map((optKey) => {
+                {['A', 'B', 'C','D'].map((optKey) => {
                   const isSelected = draftQ.ans === optKey;
                   return (
                     <div

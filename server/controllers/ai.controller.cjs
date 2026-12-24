@@ -14,9 +14,8 @@ module.exports = async function (req, res) {
         res.json(await service.generate(inputObject, formatObject));
     } catch (error) {
         console.error(
-            'Cohere API Error:',
-            error?.response?.data || error.message
+            error.message ,
         );
-        res.status(500).json({ error: 'Failed to generate JSON from Cohere' });
+        res.status(500).json({ error:error.message });
     }
 };

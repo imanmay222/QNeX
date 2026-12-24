@@ -9,7 +9,6 @@ const {
 // Validate signup details and save the new user record.
 async function saveUser({ Name, Email, Password }) {
     const preUserName = '';
-    console.log('Preusername' + preUserName);
     const userRes = await User.find({ email: Email });
 
     // Reject duplicate accounts before validating or saving credentials.
@@ -38,10 +37,8 @@ async function saveUser({ Name, Email, Password }) {
                 name: Name
             };
         }
-
         return { message: 'Email is Invalid ! ', flag: 'error' };
     }
-
     return { message: 'User already exists ! ' };
 }
 
@@ -66,10 +63,8 @@ async function loginUser({ Username, Password }) {
                 username: userRes[0].username
             };
         }
-
         return { message: 'Password is incorrect ! ', flag: 0 };
     }
-
     return { message: 'Username is incorrect ! ', flag: 0 };
 }
 
@@ -78,12 +73,9 @@ async function authenticate(check) {
     if (check) {
         console.log(check);
     }
-
-    console.log('Authenticate Route hitted.');
     if (check !== 'true') {
         return { data: 'User not logged In', flag: 'false' };
     }
-
     return { data: 'User logged In', flag: 'true' };
 }
 
