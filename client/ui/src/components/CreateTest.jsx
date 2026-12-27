@@ -132,9 +132,8 @@ function DurationPicker({ id, label = 'Duration', value, onChange, error, requir
             value={amount}
             onChange={(e) => commit(e.target.value, unit)}
             placeholder="20"
-            className={`qnex-input pl-8 font-mono tracking-wide ${
-              error ? '!border-[#E11D48]' : ''
-            }`}
+            className={`qnex-input pl-8 font-mono tracking-wide ${error ? '!border-[#E11D48]' : ''
+              }`}
           />
         </div>
         <select
@@ -157,11 +156,10 @@ function DurationPicker({ id, label = 'Duration', value, onChange, error, requir
               key={mins}
               type="button"
               onClick={() => onChange(presetVal)}
-              className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors ${
-                active
-                  ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
-                  : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:border-[#CBD5E1] hover:text-[#0F172A]'
-              }`}
+              className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors ${active
+                ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+                : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:border-[#CBD5E1] hover:text-[#0F172A]'
+                }`}
             >
               {mins}m
             </button>
@@ -277,7 +275,7 @@ function CreateTest() {
     toast(`Attached "${file.name}". Add an optional prompt below if needed.`, 'success');
   };
 
-  const handlePdfGenerate = () => {
+  const handlePdfGenerate = async () => {
     if (!pdfFile) {
       setPdfError('Upload a PDF file first.');
       toast('Please upload a PDF file before generating MCQs.', 'error');
@@ -295,6 +293,27 @@ function CreateTest() {
 
     // Hook point: send FormData(pdfFile, prompt, test_id, no_of_Q, difficulty, duration)
     // to your Python RAG server / Node.js endpoint when ready.
+
+    // creating the formData 
+    const formData = new FormData();
+
+    formData.append("file", pdfFile);
+    formData.append("prompt", pdfPrompt.trim());
+    formData.append("test_id", AI.test_id_.trim());
+    formData.append("no_of_Q", String(AI.no_of_Q));
+    formData.append("difficulty", AI.medium_);
+    formData.append("duration", AI.duration_.trim());
+
+    const response = await axios.post(
+      `http://localhost:8080/pdf/upload`,
+      formData,
+      {
+        withCredentials: true
+      }
+    );
+
+    console.log(response.data);
+
     toast(
       `PDF "${pdfFile.name}" ready with ${AI.no_of_Q} MCQs (${AI.duration_}) for Test ID "${AI.test_id_.trim()}". Connect your RAG backend handler in handlePdfGenerate.`,
       'info'
@@ -633,9 +652,8 @@ function CreateTest() {
             role="tab"
             aria-selected={activeMode === 'manual'}
             onClick={() => switchMode('manual')}
-            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-              activeMode === 'manual' ? 'text-[#0F172A]' : 'text-[#64748B] hover:text-[#0F172A]'
-            }`}
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${activeMode === 'manual' ? 'text-[#0F172A]' : 'text-[#64748B] hover:text-[#0F172A]'
+              }`}
           >
             <PenTool className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Manual</span>
@@ -645,9 +663,8 @@ function CreateTest() {
             role="tab"
             aria-selected={activeMode === 'ai'}
             onClick={() => switchMode('ai')}
-            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-              activeMode === 'ai' ? 'text-[#0F172A]' : 'text-[#64748B] hover:text-[#0F172A]'
-            }`}
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${activeMode === 'ai' ? 'text-[#0F172A]' : 'text-[#64748B] hover:text-[#0F172A]'
+              }`}
           >
             <Sparkles className="h-3.5 w-3.5 text-[#4F46E5]" aria-hidden="true" />
             <span>AI Prompt</span>
@@ -657,9 +674,8 @@ function CreateTest() {
             role="tab"
             aria-selected={activeMode === 'pdf'}
             onClick={() => switchMode('pdf')}
-            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-              activeMode === 'pdf' ? 'text-[#0F172A]' : 'text-[#64748B] hover:text-[#0F172A]'
-            }`}
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${activeMode === 'pdf' ? 'text-[#0F172A]' : 'text-[#64748B] hover:text-[#0F172A]'
+              }`}
           >
             <FileText className="h-3.5 w-3.5 text-[#0284C7]" aria-hidden="true" />
             <span>From PDF</span>
@@ -754,9 +770,8 @@ function CreateTest() {
                       value={test.test_id}
                       onChange={handleInput}
                       placeholder="QNX1234"
-                      className={`qnex-input font-mono tracking-wide ${
-                        fieldErrors.test_id ? '!border-[#E11D48]' : ''
-                      }`}
+                      className={`qnex-input font-mono tracking-wide ${fieldErrors.test_id ? '!border-[#E11D48]' : ''
+                        }`}
                     />
                     <Button
                       variant="secondary"
@@ -832,30 +847,27 @@ function CreateTest() {
                     />
 
                     <div
-                      className={`grid grid-cols-1 gap-2.5 ${
-                        optionKeys.length === 4 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
-                      }`}
+                      className={`grid grid-cols-1 gap-2.5 ${optionKeys.length === 4 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
+                        }`}
                     >
                       {optionKeys.map((optKey) => {
                         const isCorrect = item.ans === optKey;
                         return (
                           <div
                             key={optKey}
-                            className={`flex items-center gap-2 rounded-xl border px-3 py-2 transition-colors ${
-                              isCorrect
-                                ? 'border-[#059669] bg-[#ECFDF5]'
-                                : 'border-[#E2E8F0] bg-[#F8FAFC]'
-                            }`}
+                            className={`flex items-center gap-2 rounded-xl border px-3 py-2 transition-colors ${isCorrect
+                              ? 'border-[#059669] bg-[#ECFDF5]'
+                              : 'border-[#E2E8F0] bg-[#F8FAFC]'
+                              }`}
                           >
                             <button
                               type="button"
                               onClick={() => updateAddedQuestion(idx, 'ans', optKey)}
                               aria-label={`Mark option ${optKey} as correct`}
-                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold transition-colors ${
-                                isCorrect
-                                  ? 'bg-[#059669] text-white'
-                                  : 'border border-[#CBD5E1] bg-white text-[#475569] hover:border-[#059669]'
-                              }`}
+                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold transition-colors ${isCorrect
+                                ? 'bg-[#059669] text-white'
+                                : 'border border-[#CBD5E1] bg-white text-[#475569] hover:border-[#059669]'
+                                }`}
                             >
                               {isCorrect ? <Check className="h-3.5 w-3.5" /> : optKey}
                             </button>
@@ -920,26 +932,24 @@ function CreateTest() {
                   Answer Options
                 </span>
 
-                {['A', 'B', 'C','D'].map((optKey) => {
+                {['A', 'B', 'C', 'D'].map((optKey) => {
                   const isSelected = draftQ.ans === optKey;
                   return (
                     <div
                       key={optKey}
-                      className={`flex items-center gap-3 rounded-xl border p-2.5 transition-all ${
-                        isSelected
-                          ? 'border-[#059669] bg-[#ECFDF5] ring-2 ring-[#059669]/15'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] focus-within:border-[#4F46E5] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#4F46E5]/15'
-                      }`}
+                      className={`flex items-center gap-3 rounded-xl border p-2.5 transition-all ${isSelected
+                        ? 'border-[#059669] bg-[#ECFDF5] ring-2 ring-[#059669]/15'
+                        : 'border-[#E2E8F0] bg-[#F8FAFC] focus-within:border-[#4F46E5] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#4F46E5]/15'
+                        }`}
                     >
                       <button
                         type="button"
                         onClick={() => handleDraftQ('ans', optKey)}
                         aria-label={`Set Option ${optKey} as correct answer`}
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold transition-colors ${
-                          isSelected
-                            ? 'bg-[#059669] text-white'
-                            : 'border border-[#CBD5E1] bg-white text-[#475569] hover:border-[#059669]'
-                        }`}
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold transition-colors ${isSelected
+                          ? 'bg-[#059669] text-white'
+                          : 'border border-[#CBD5E1] bg-white text-[#475569] hover:border-[#059669]'
+                          }`}
                       >
                         {isSelected ? <Check className="h-3.5 w-3.5" /> : optKey}
                       </button>
@@ -1164,9 +1174,8 @@ function CreateTest() {
                       value={AI.test_id_}
                       onChange={handleAIChange}
                       placeholder="QNXAI01"
-                      className={`qnex-input font-mono tracking-wide ${
-                        aiErrors.test_id_ ? '!border-[#E11D48]' : ''
-                      }`}
+                      className={`qnex-input font-mono tracking-wide ${aiErrors.test_id_ ? '!border-[#E11D48]' : ''
+                        }`}
                     />
                     <Button
                       variant="secondary"
@@ -1195,11 +1204,10 @@ function CreateTest() {
                         key={cnt}
                         type="button"
                         onClick={() => setAI((curr) => ({ ...curr, no_of_Q: cnt }))}
-                        className={`rounded-xl border py-2 font-mono text-xs font-bold transition-colors ${
-                          AI.no_of_Q === cnt
-                            ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
-                            : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]'
-                        }`}
+                        className={`rounded-xl border py-2 font-mono text-xs font-bold transition-colors ${AI.no_of_Q === cnt
+                          ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]'
+                          }`}
                       >
                         {cnt}
                       </button>
@@ -1217,11 +1225,10 @@ function CreateTest() {
                         key={level}
                         type="button"
                         onClick={() => setAI((curr) => ({ ...curr, medium_: level }))}
-                        className={`rounded-xl border py-2 text-xs font-semibold capitalize transition-colors ${
-                          AI.medium_ === level
-                            ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
-                            : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]'
-                        }`}
+                        className={`rounded-xl border py-2 text-xs font-semibold capitalize transition-colors ${AI.medium_ === level
+                          ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]'
+                          }`}
                       >
                         {level}
                       </button>
@@ -1347,13 +1354,12 @@ function CreateTest() {
                   setPdfDragging(false);
                   handlePdfSelect(e.dataTransfer.files);
                 }}
-                className={`group cursor-pointer rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
-                  pdfDragging
-                    ? 'border-[#4F46E5] bg-[#EEF2FF]/70'
-                    : pdfFile
-                      ? 'border-[#A5B4FC] bg-[#F8FAFC]'
-                      : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#4F46E5] hover:bg-[#EEF2FF]/40'
-                }`}
+                className={`group cursor-pointer rounded-xl border-2 border-dashed p-6 text-center transition-colors ${pdfDragging
+                  ? 'border-[#4F46E5] bg-[#EEF2FF]/70'
+                  : pdfFile
+                    ? 'border-[#A5B4FC] bg-[#F8FAFC]'
+                    : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#4F46E5] hover:bg-[#EEF2FF]/40'
+                  }`}
               >
                 <input
                   ref={pdfInputRef}
@@ -1452,9 +1458,8 @@ function CreateTest() {
                       value={AI.test_id_}
                       onChange={handleAIChange}
                       placeholder="QNXPDF01"
-                      className={`qnex-input font-mono tracking-wide ${
-                        aiErrors.test_id_ ? '!border-[#E11D48]' : ''
-                      }`}
+                      className={`qnex-input font-mono tracking-wide ${aiErrors.test_id_ ? '!border-[#E11D48]' : ''
+                        }`}
                     />
                     <Button
                       variant="secondary"
@@ -1483,11 +1488,10 @@ function CreateTest() {
                         key={cnt}
                         type="button"
                         onClick={() => setAI((curr) => ({ ...curr, no_of_Q: cnt }))}
-                        className={`rounded-xl border py-2 font-mono text-xs font-bold transition-colors ${
-                          AI.no_of_Q === cnt
-                            ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
-                            : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]'
-                        }`}
+                        className={`rounded-xl border py-2 font-mono text-xs font-bold transition-colors ${AI.no_of_Q === cnt
+                          ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]'
+                          }`}
                       >
                         {cnt}
                       </button>
@@ -1505,11 +1509,10 @@ function CreateTest() {
                         key={level}
                         type="button"
                         onClick={() => setAI((curr) => ({ ...curr, medium_: level }))}
-                        className={`rounded-xl border py-2 text-xs font-semibold capitalize transition-colors ${
-                          AI.medium_ === level
-                            ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
-                            : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]'
-                        }`}
+                        className={`rounded-xl border py-2 text-xs font-semibold capitalize transition-colors ${AI.medium_ === level
+                          ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]'
+                          }`}
                       >
                         {level}
                       </button>

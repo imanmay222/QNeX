@@ -1,7 +1,6 @@
 const { processPDF } =require("../services/pdf.service.cjs");
 
 const uploadPDF = async (req, res) => {
-
     try {
         if (!req.file) {
             return res.status(400).json({
@@ -10,7 +9,7 @@ const uploadPDF = async (req, res) => {
             });
         }
 
-        const { prompt } = req.body;
+        const { prompt, test_id, no_of_Q, difficulty, duration } = req.body;
 
         if (!prompt || !prompt.trim()) {
             return res.status(400).json({
@@ -21,7 +20,11 @@ const uploadPDF = async (req, res) => {
 
         const result = await processPDF(
             req.file,
-            prompt
+            prompt,
+            test_id,
+            no_of_Q,
+            difficulty,
+            duration
         );
 
         return res.status(200).json(result);

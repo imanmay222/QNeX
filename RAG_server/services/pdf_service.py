@@ -1,0 +1,49 @@
+from fastapi import HTTPException, UploadFile
+
+async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, difficulty: str, duration: str):
+    try:
+        #check if the file is empty
+        if(file.filename==""):
+            raise HTTPException(status_code=400, detail="No file uploaded.")
+        
+        #check the file type
+        if(file.content_type!="application/pdf"):
+            raise HTTPException(status_code=400, detail="Invalid file type. Only PDF files are allowed.")
+
+        #check if the prompt is empty
+        if(prompt.strip()==""):
+            raise HTTPException(status_code=400, detail="Prompt cannot be empty.")
+
+        #check if the test_id is empty
+        if(test_id.strip()==""):
+            raise HTTPException(status_code=400, detail="Test ID cannot be empty.")
+
+        #check if the no_of_Q is valid
+        if(no_of_Q <= 0):
+            raise HTTPException(status_code=400, detail="Invalid number of questions.")
+
+        #check if the difficulty is valid
+        if(difficulty not in ["easy", "medium", "hard"]):
+            raise HTTPException(status_code=400, detail="Invalid difficulty level.")
+
+        #check if the duration is valid
+        if(duration.strip() == ""):
+            raise HTTPException(status_code=400, detail="Invalid duration.")
+
+        #read the file bytes.
+        pdf_bytes=await file.read()
+        return{
+            "msg":"PDF file uploaded successfully",
+            "file_name":file.filename,
+            "file_size":len(pdf_bytes),
+            "prompt":prompt,
+            "test_id":test_id,
+            "no_of_Q":no_of_Q,
+            "difficulty":difficulty,
+            "duration":duration
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An error occurred while processing the PDF file: {str(e)}")

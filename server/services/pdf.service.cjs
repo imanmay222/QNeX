@@ -1,7 +1,7 @@
-import axios from "axios";
-import FormData from "form-data";
+const axios=require("axios");
+const FormData=require("form-data");
 
-const processPDF = async (file, prompt) => {
+const processPDF = async (file, prompt, test_id, no_of_Q, difficulty, duration) => {
     const formData = new FormData();
     formData.append("file", file.buffer, {
         filename: file.originalname,
@@ -9,9 +9,13 @@ const processPDF = async (file, prompt) => {
     });
 
     formData.append("prompt", prompt);
+    formData.append("test_id", test_id);
+    formData.append("no_of_Q", no_of_Q);
+    formData.append("difficulty", difficulty);
+    formData.append("duration", duration);
 
     const response = await axios.post(
-        `${process.env.AI_SERVER_URL}/api/pdf/process`, /// need to change this to the correct endpoint
+        `${process.env.AI_SERVER_URL}/rag_server/parse-pdf`,
         formData,
         {
             headers: formData.getHeaders(),
