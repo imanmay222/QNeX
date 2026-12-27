@@ -1,4 +1,8 @@
-uvicorn
 fastapi
-python-multipart 
+uvicorn[standard]
+python-multipart
 pymupdf
+langchain-text-splitters
+sentence-transformers
+chromadb
+pydantic-settings
