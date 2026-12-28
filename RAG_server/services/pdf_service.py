@@ -1,5 +1,12 @@
-from fastapi import HTTPException, UploadFile
+from fastapi import HTTPException, UploadFile # type: ignore
+import pymupdf # type: ignore
 
+from pipeline import ingestion_pipeline as ingestion_pipeline
+
+
+
+
+#parse the pdf and run the ingestion pipeline.    
 async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, difficulty: str, duration: str):
     try:
         #check if the file is empty
@@ -32,6 +39,12 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
 
         #read the file bytes.
         pdf_bytes=await file.read()
+        print("Test--Parse")
+
+        #Start the ingestion pipeline.
+        success=ingestion_pipeline.run_ingestion_pipeline(pdf_bytes)
+
+
         return{
             "msg":"PDF file uploaded successfully",
             "file_name":file.filename,
@@ -43,7 +56,8 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
             "duration":duration
         }
 
-    except HTTPException:
-        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An error occurred while processing the PDF file: {str(e)}")
+
+
+

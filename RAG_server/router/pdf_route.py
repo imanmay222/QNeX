@@ -5,7 +5,7 @@ from fastapi import (
     Form
 )
 
-from services import pdf_service as parse_pdf
+from services import pdf_service as pdf_service
 
 router=APIRouter(prefix="/rag_server",tags=["PDF"])
 
@@ -17,4 +17,4 @@ async def upload(file:UploadFile=File(...),
                 difficulty: str = Form(...),
                 duration: str = Form(...)
                 ):
-    return await parse_pdf.parse_pdf(file, prompt, test_id, no_of_Q, difficulty, duration)
+    return await pdf_service.parse_pdf(file, prompt, test_id, no_of_Q, difficulty, duration)

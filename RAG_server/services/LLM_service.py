@@ -1,6 +1,6 @@
 import os
-from dotenv import load_dotenv
-from google import genai
+from dotenv import load_dotenv # type: ignore
+from google import genai # type: ignore
 from schema import question_schema as qs
 
 load_dotenv()
@@ -80,7 +80,7 @@ async def printDetails(input: qs.QuizInput, format: qs.QuizFormat) -> str:
 
 
 async def generate_quiz(
-    input: qs.QuizInput, format: qs.QuizFormat | None = None
+    input: qs.QuizInput, format: qs.QuizFormat | None = None # type: ignore
 ) -> qs.QuizFormat:
     formatted_prompt = prompt.format(
         subject_=input.subject_,

@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI # type: ignore
 from router import quiz_route as qr
 from router import pdf_route as pr
 
