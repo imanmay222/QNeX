@@ -1,5 +1,5 @@
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from fastapi import HTTPException
+from langchain_text_splitters import RecursiveCharacterTextSplitter # type: ignore
+from fastapi import HTTPException # type: ignore
 
 
 def chunk_text(pages:list)->list:

@@ -42,7 +42,7 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
         print("Test--Parse")
 
         #Start the ingestion pipeline.
-        success=ingestion_pipeline.run_ingestion_pipeline(pdf_bytes)
+        success=ingestion_pipeline.run_ingestion_pipeline(pdf_bytes,test_id)
 
 
         return{
