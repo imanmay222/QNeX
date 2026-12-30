@@ -64,7 +64,7 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
 
 
         return{
-            "msg":"PDF file uploaded successfully",
+            "msg":"Question Generated succesfully",
             "file_name":file.filename,
             "file_size":len(pdf_bytes),
             "prompt":prompt,

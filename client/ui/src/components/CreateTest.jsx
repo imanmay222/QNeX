@@ -255,12 +255,13 @@ function CreateTest() {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiStep, setAiStep] = useState(0);
 
-  // PDF upload state (UI-only hook ready for your RAG / LLM backend)
+  // PDF upload state
   const pdfInputRef = useRef(null);
   const [pdfFile, setPdfFile] = useState(null);
   const [pdfDragging, setPdfDragging] = useState(false);
   const [pdfPrompt, setPdfPrompt] = useState('');
   const [pdfError, setPdfError] = useState('');
+  const [pdfLoading, setPdfLoading] = useState(false);
 
   const handlePdfSelect = (fileList) => {
     setPdfError('');
@@ -276,9 +277,15 @@ function CreateTest() {
   };
 
   const handlePdfGenerate = async () => {
+    if (pdfLoading) return;
     if (!pdfFile) {
       setPdfError('Upload a PDF file first.');
       toast('Please upload a PDF file before generating MCQs.', 'error');
+      return;
+    }
+    if (!pdfPrompt.trim()) {
+      setPdfError('Enter an extra prompt for the LLM.');
+      toast('Please enter an extra prompt for the LLM.', 'error');
       return;
     }
     if (!AI.test_id_.trim() || !AI.duration_.trim()) {
@@ -291,33 +298,48 @@ function CreateTest() {
       return;
     }
 
-    // Hook point: send FormData(pdfFile, prompt, test_id, no_of_Q, difficulty, duration)
-    // to your Python RAG server / Node.js endpoint when ready.
-
-    // creating the formData 
     const formData = new FormData();
+    formData.append('file', pdfFile);
+    formData.append('prompt', pdfPrompt.trim());
+    formData.append('test_id', AI.test_id_.trim());
+    formData.append('no_of_Q', String(AI.no_of_Q));
+    formData.append('difficulty', AI.medium_);
+    formData.append('duration', AI.duration_.trim());
 
-    formData.append("file", pdfFile);
-    formData.append("prompt", pdfPrompt.trim());
-    formData.append("test_id", AI.test_id_.trim());
-    formData.append("no_of_Q", String(AI.no_of_Q));
-    formData.append("difficulty", AI.medium_);
-    formData.append("duration", AI.duration_.trim());
+    setPdfLoading(true);
+    setPdfError('');
+    try {
+      const response = await axios.post(
+        'http://localhost:8080/pdf/upload',
+        formData,
+        { withCredentials: true }
+      );
 
-    const response = await axios.post(
-      `http://localhost:8080/pdf/upload`,
-      formData,
-      {
-        withCredentials: true
+      const message =
+        response.data?.message ||
+        response.data?.msg ||
+        'PDF quiz generated successfully!';
+      const flag = response.data?.flag || 'success';
+
+      toast(message, flag);
+
+      if (flag === 'success') {
+        setLastCreatedId(AI.test_id_.trim());
+        setPdfFile(null);
+        setPdfPrompt('');
+        setAI((curr) => ({ ...curr, test_id_: '' }));
       }
-    );
-
-    console.log(response.data);
-
-    toast(
-      `PDF "${pdfFile.name}" ready with ${AI.no_of_Q} MCQs (${AI.duration_}) for Test ID "${AI.test_id_.trim()}". Connect your RAG backend handler in handlePdfGenerate.`,
-      'info'
-    );
+    } catch (err) {
+      console.error('PDF Upload Error:', err.response?.data || err.message);
+      toast(
+        err.response?.data?.message ||
+          err.response?.data?.detail ||
+          'PDF quiz generation failed. Please try again.',
+        'error'
+      );
+    } finally {
+      setPdfLoading(false);
+    }
   };
 
   // Cycle animated waiting steps while /api/ai runs
@@ -1562,9 +1584,9 @@ function CreateTest() {
                   </div>
                 </div>
 
-                <Button type="submit" variant="primary" size="lg" className="w-full">
-                  <Wand2 className="h-4 w-4" aria-hidden="true" />
-                  <span>Generate MCQs from PDF</span>
+                <Button type="submit" variant="primary" size="lg" loading={pdfLoading} className="w-full">
+                  {!pdfLoading && <Wand2 className="h-4 w-4" aria-hidden="true" />}
+                  <span>{pdfLoading ? 'Generating MCQs...' : 'Generate MCQs from PDF'}</span>
                 </Button>
               </div>
             </Card>
