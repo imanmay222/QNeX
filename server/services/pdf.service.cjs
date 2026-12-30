@@ -1,5 +1,6 @@
 const axios=require("axios");
 const FormData=require("form-data");
+const testService=require("./test.service.cjs");
 
 const processPDF = async (file, prompt, test_id, no_of_Q, difficulty, duration) => {
     const formData = new FormData();
@@ -23,6 +24,14 @@ const processPDF = async (file, prompt, test_id, no_of_Q, difficulty, duration) 
             maxBodyLength: Infinity
         }
     );
+
+    if (response.data && response.data.quiz) {
+        const dbResult = await testService.createTest(response.data.quiz);
+        return {
+            ...response.data,
+            ...dbResult
+        };
+    }
 
     return response.data;
 };

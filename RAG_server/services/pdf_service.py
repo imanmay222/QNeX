@@ -5,6 +5,7 @@ from pipeline import ingestion_pipeline
 from pipeline import generation_pipeline
 
 from services.LLM_service import generate_quiz
+from schema import question_schema as qs
 
 #parse the pdf and run the ingestion pipeline.    
 async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, difficulty: str, duration: str):
@@ -44,12 +45,22 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
         #Start the ingestion pipeline.
         doc_id=ingestion_pipeline.run_ingestion_pipeline(pdf_bytes,test_id)
 
+        quiz = None
         if doc_id:
             #if success, start the generation pipeline. --> it will generate the questions from
             # retrieved context and return the questions from LLM.
             context=generation_pipeline.generate_question_from_embeddings(doc_id,prompt,8)
 
-            quiz=generate_quiz(context)
+            quiz_input = qs.QuizInput(
+                subject_=file.filename or "PDF Document",
+                topic_=prompt.strip()[:80],
+                description_=prompt.strip(),
+                medium_=difficulty,
+                no_of_Q=no_of_Q,
+                duration_=duration,
+                test_id_=test_id,
+            )
+            quiz = await generate_quiz(quiz_input, context=context)
 
 
         return{
@@ -60,7 +71,8 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
             "test_id":test_id,
             "no_of_Q":no_of_Q,
             "difficulty":difficulty,
-            "duration":duration
+            "duration":duration,
+            "quiz": quiz.model_dump() if quiz else None
         }
 
     except Exception as e:
