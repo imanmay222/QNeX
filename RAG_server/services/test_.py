@@ -28,8 +28,11 @@ test_id = "test_001"
 #     test_id
 # )
 
-result=index.fetch(
-    ids=["test_001_page1_chunk0"]
-)
+# result=index.fetch(
+#     ids=["test_001_page1_chunk0"]
+# )
 
-print(result)
+# print(result)
+
+
+print(index.)

@@ -1,8 +1,8 @@
 from fastapi import HTTPException, UploadFile # type: ignore
 import pymupdf # type: ignore
 
-from pipeline import ingestion_pipeline as ingestion_pipeline
-
+from pipeline import ingestion_pipeline
+from pipeline import generation_pipeline
 
 
 
@@ -43,6 +43,15 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
 
         #Start the ingestion pipeline.
         success=ingestion_pipeline.run_ingestion_pipeline(pdf_bytes,test_id)
+
+        if success:
+            #if success, start the generation pipeline. --> it will generate the questions from
+            # retrieved context and return the questions from LLM.
+            response=generation_pipeline.generate_question_from_embeddings(test_id,prompt,8)
+
+
+            print("-------Response------")
+            print(response)
 
 
         return{

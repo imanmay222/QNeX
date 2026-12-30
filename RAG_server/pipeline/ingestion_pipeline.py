@@ -29,7 +29,7 @@ def run_ingestion_pipeline(pdf_bytes:bytes, test_id:str)->bool:
 
     #create vector embeddings.
     chunks=embeddings.create_embeddings(chunks)
-    print(chunks) # chunks=[{page_number:"  ", index:"  ", chunk:"  ", length:"  ", embedding:"  "}]
+    # print(chunks) # chunks=[{page_number:"  ", index:"  ", chunk:"  ", length:"  ", embedding:"  "}]
     print("Embeddings created")
 
     #Store in VectorDB.
