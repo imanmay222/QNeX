@@ -6,3 +6,5 @@ langchain-text-splitters
 sentence-transformers
 chromadb
 pydantic-settings
+pymongo 
+python-dotenv

@@ -1,5 +1,5 @@
 from services.vector_store_service import store_embeddings
-from services import text_cleaner, text_extractor
+from services import text_cleaner, text_extractor,hash_service
 from services import pdf_validator, chunker, embeddings
 
 
@@ -10,6 +10,9 @@ def run_ingestion_pipeline(pdf_bytes:bytes, test_id:str)->bool:
     #first validate the pdf. 
     pdf_validator.validate_pdf(pdf_bytes)
     print("PDF Validation done")
+
+    file_hash=hash_service.generate_file_hash(pdf_bytes)
+    
 
     #extract the text from pdf bytes.
     pages=text_extractor.extract_text_from_pdf(pdf_bytes)
