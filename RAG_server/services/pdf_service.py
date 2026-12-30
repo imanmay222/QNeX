@@ -4,7 +4,7 @@ import pymupdf # type: ignore
 from pipeline import ingestion_pipeline
 from pipeline import generation_pipeline
 
-
+from services.LLM_service import generate_quiz
 
 #parse the pdf and run the ingestion pipeline.    
 async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, difficulty: str, duration: str):
@@ -33,7 +33,7 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
         if(difficulty not in ["easy", "medium", "hard"]):
             raise HTTPException(status_code=400, detail="Invalid difficulty level.")
 
-        #check if the duration is valid
+        #check if the duration is valid.
         if(duration.strip() == ""):
             raise HTTPException(status_code=400, detail="Invalid duration.")
 
@@ -42,16 +42,14 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
         print("Test--Parse")
 
         #Start the ingestion pipeline.
-        success=ingestion_pipeline.run_ingestion_pipeline(pdf_bytes,test_id)
+        doc_id=ingestion_pipeline.run_ingestion_pipeline(pdf_bytes,test_id)
 
-        if success:
+        if doc_id:
             #if success, start the generation pipeline. --> it will generate the questions from
             # retrieved context and return the questions from LLM.
-            response=generation_pipeline.generate_question_from_embeddings(test_id,prompt,8)
+            context=generation_pipeline.generate_question_from_embeddings(doc_id,prompt,8)
 
-
-            print("-------Response------")
-            print(response)
+            quiz=generate_quiz(context)
 
 
         return{
@@ -67,6 +65,3 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An error occurred while processing the PDF file: {str(e)}")
-
-
-

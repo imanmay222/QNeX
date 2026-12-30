@@ -24,16 +24,14 @@ def create_document_indexes():
     )
 
 
-def register_document(file_name: str,file_hash: str,total_pages: int):
+def register_document(file_hash: str):
     now = datetime.now(timezone.utc)
     document = {
         "document_id": str(uuid4()),
-        "file_name": file_name,
         "file_hash": file_hash,
         "embedding_model": EMBEDDING_MODEL,
         "pipeline_version": PIPELINE_VERSION,
         "status": "processing", #to be updated later---> bcz mongodb might have the document , but vectors not stored in pinecone, so we need this status, when upsert is done then mark status as completed.
-        "total_pages": total_pages,
         "total_chunks": 0, #to be updated later
         "created_at": now,
         "updated_at": now

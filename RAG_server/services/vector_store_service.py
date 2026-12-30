@@ -3,11 +3,11 @@ from config.pinecone_config import get_pinecone_index
 index = get_pinecone_index()
 
 
-def store_embeddings(embedded_chunks, test_id)->int:
+def store_embeddings(embedded_chunks, doc_id)->int:
     vectors = []
     for chunk in embedded_chunks:
         vector_id = (
-            f"{test_id}_page{chunk['page_number']}"
+            f"{doc_id}_page{chunk['page_number']}"
             f"_chunk{chunk['index']}"
         )
 
@@ -17,7 +17,7 @@ def store_embeddings(embedded_chunks, test_id)->int:
 
             #meta data will help during the retrieval time.
             "metadata": {
-                "test_id": test_id,
+                "document_id": doc_id,
                 "page_number": chunk["page_number"],
                 "index": chunk["index"],
                 "length": chunk["length"],
