@@ -11,6 +11,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AppShell } from './AppShell';
+import { ReviewChatbot } from './ai/ReviewChatbot';
 import {
   Badge,
   Button,
@@ -27,6 +28,10 @@ function getOptionKeys(optionsObj) {
   return keys;
 }
 
+function normalizeAns(value) {
+  return String(value || '').replace(/^option_/i, '').trim().toUpperCase();
+}
+
 function TestReview() {
   const navigate = useNavigate();
   const { username, id } = useParams();
@@ -34,6 +39,13 @@ function TestReview() {
   const [test, setTest] = useState(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all'); // 'all' | 'correct' | 'incorrect'
+  const [chatOpen, setChatOpen] = useState(false);
+  const [focusedQuestion, setFocusedQuestion] = useState(null);
+
+  const handleAskAIForQuestion = (ques) => {
+    setFocusedQuestion(ques);
+    setChatOpen(true);
+  };
 
   useEffect(() => {
     const auth = async () => {
@@ -89,11 +101,13 @@ function TestReview() {
   const responses = attemptDoc?.response || [];
 
   const analyzedQuestions = questions.map((ques, index) => {
-    const userAnswer = responses[index];
+    const userAnswer = normalizeAns(responses[index]);
+    const correctAnswer = normalizeAns(ques.ans);
     const isUnanswered = !userAnswer;
-    const isCorrect = userAnswer === ques.ans;
+    const isCorrect = userAnswer === correctAnswer;
     return {
       ...ques,
+      ans: correctAnswer,
       userAnswer,
       status: isUnanswered ? 'unanswered' : isCorrect ? 'correct' : 'incorrect',
     };
@@ -345,8 +359,13 @@ function TestReview() {
                       </div>
                     </div>
 
-                    {/* Optional extension slot (renders null until AI/RAG explanations are ready) */}
-                    <ReviewCardFooter question={ques} attempt={attemptDoc} quiz={quizDoc} />
+                    {/* Question-focused AI Chatbot trigger */}
+                    <ReviewCardFooter
+                      question={ques}
+                      attempt={attemptDoc}
+                      quiz={quizDoc}
+                      onAskAI={handleAskAIForQuestion}
+                    />
                   </Card>
                 );
               })
@@ -373,6 +392,17 @@ function TestReview() {
           />
         </Card>
       )}
+
+      {/* Animated Review Chatbot (Demo + Backend Integration Hook) */}
+      <ReviewChatbot
+        isOpen={chatOpen}
+        onToggle={() => setChatOpen((prev) => !prev)}
+        onClose={() => setChatOpen(false)}
+        testId={quizDoc?.test_id || id}
+        testTitle={quizDoc?.testTitle || ''}
+        activeQuestion={focusedQuestion}
+        onClearQuestion={() => setFocusedQuestion(null)}
+      />
     </AppShell>
   );
 }

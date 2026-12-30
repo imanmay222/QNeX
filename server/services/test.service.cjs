@@ -2,6 +2,10 @@ const Question = require('../models/question.cjs');
 const ReviewTest = require('../models/reviewTest.cjs');
 const { getDateToday } = require('../utils/helper.cjs');
 
+function normalizeAns(value) {
+    return String(value || '').replace(/^option_/i, '').trim().toUpperCase();
+}
+
 // Save a test when its identifier is not already in use.
 async function createTest(test) {
     console.log(test);
@@ -24,7 +28,7 @@ async function createTest(test) {
                     option_C: q.options.option_C,
                     option_D: q.options.option_D,
                 },
-                ans: q.ans
+                ans: normalizeAns(q.ans)
             }))
         });
         await test_.save();
@@ -46,7 +50,7 @@ async function reviewTest({ ans, test_id, testTitle, username }) {
     const findAns = await Question.find({ test_id });
 
     for (let i = 0; i < ans.length; i++) {
-        if (ans[i] === findAns[0].questions_[i].ans) {
+        if (normalizeAns(ans[i]) === normalizeAns(findAns[0].questions_[i].ans)) {
             score++;
         }
     }

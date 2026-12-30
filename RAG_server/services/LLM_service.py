@@ -70,7 +70,7 @@ EXACT JSON SCHEMA:
         "option_C": "<distinct option text>",
         "option_D": "<distinct option text>"
       }},
-      "ans": "<exactly one of: option_A | option_B | option_C | option_D>"
+      "ans": "<exactly one of: A | B | C | D>"
     }}
   ]
 }}
@@ -100,9 +100,10 @@ STRICT CONTENT & QUALITY RULES:
      or "Both A and B".
    - Do NOT add prefixes like "A)", "1.", or "Option A:"
      inside option strings.
-6. Answer Key Distribution: Set "ans" strictly to "option_A",
-   "option_B", "option_C", or "option_D", matching the correct
-   option. Distribute correct answers roughly evenly.
+6. Answer Key Distribution: Set "ans" strictly to "A", "B",
+   "C", or "D", matching the correct option ("option_A" -> "A",
+   "option_B" -> "B", "option_C" -> "C", "option_D" -> "D").
+   Distribute correct answers roughly evenly.
 7. Plain Text Only: Do not put markdown formatting inside
    question, option, title, or description strings.
 
@@ -175,5 +176,9 @@ async def generate_quiz(
             f"Expected {input.no_of_Q} questions, "
             f"got {len(quiz.questions_)}."
         )
+
+    for q in quiz.questions_:
+        if q.ans.startswith("option_"):
+            q.ans = q.ans.removeprefix("option_")
 
     return quiz
