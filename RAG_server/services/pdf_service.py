@@ -44,12 +44,16 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
 
         #Start the ingestion pipeline.
         doc_id=ingestion_pipeline.run_ingestion_pipeline(pdf_bytes,test_id)
-
         quiz = None
         if doc_id:
             #if success, start the generation pipeline. --> it will generate the questions from
             # retrieved context and return the questions from LLM.
             context=generation_pipeline.generate_question_from_embeddings(doc_id,prompt,8)
+            retrieved_data=context[0]["chunk"]
+            for i in context[1:]:
+                retrieved_data=retrieved_data+i["chunk"][200:]
+            # print(retrieved_data)
+
 
             quiz_input = qs.QuizInput(
                 subject_=file.filename or "PDF Document",
@@ -60,9 +64,10 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
                 duration_=duration,
                 test_id_=test_id,
             )
+            print("Initiailize Quiz")
             quiz = await generate_quiz(quiz_input, context=context)
 
-
+            print("Quiz Generation completed")
         return{
             "msg":"Question Generated succesfully",
             "file_name":file.filename,

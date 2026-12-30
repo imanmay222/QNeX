@@ -6,8 +6,8 @@ def validate_pdf(pdf_bytes:bytes)->None:
     if not pdf_bytes:
         raise HTTPException(status_code=400,detail="PDF is empty")
 
-    if len(pdf_bytes)>10*1024*1024:
-        raise HTTPException(status_code=400,detail="PDF size is exceeding 10MB")
+    if len(pdf_bytes)>300*1024*1024:
+        raise HTTPException(status_code=400,detail="PDF size is exceeding 300MB")
 
     try:
         with pymupdf.open(stream=pdf_bytes,filetype="pdf") as doc:

@@ -130,6 +130,8 @@ async def generate_quiz(
     context: list[dict] | None = None # type: ignore
 ) -> qs.QuizFormat:
 
+
+    print("Start quiz Generation")
     # Serialize the retrieved chunks without changing their structure.
     if context:
         context_text = json.dumps(context, ensure_ascii=False)
@@ -160,7 +162,6 @@ async def generate_quiz(
         },
         store=False,
     )
-
     if getattr(interaction, "status", None) == "incomplete":
         raise ValueError(
             "Gemini stopped before finishing the quiz output."
