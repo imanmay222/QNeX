@@ -40,8 +40,6 @@ def store_embeddings(embedded_chunks, doc_id):
                 index.upsert(vectors=vectors)
                 print("Stored in PineCone", len(vectors))
 
-        print(index.describe_index_stats())
-
     except Exception as e:
         print(f"Exception occurred: {str(e)}")
         raise

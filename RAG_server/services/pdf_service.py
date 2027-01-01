@@ -1,3 +1,4 @@
+import asyncio
 from fastapi import HTTPException, UploadFile # type: ignore
 import pymupdf # type: ignore
 
@@ -43,17 +44,12 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
         print("Test--Parse")
 
         #Start the ingestion pipeline.
-        doc_id=ingestion_pipeline.run_ingestion_pipeline(pdf_bytes,test_id)
+        doc_id=await asyncio.to_thread(ingestion_pipeline.run_ingestion_pipeline, pdf_bytes, test_id)
         quiz = None
         if doc_id:
             #if success, start the generation pipeline. --> it will generate the questions from
             # retrieved context and return the questions from LLM.
-            context=generation_pipeline.generate_question_from_embeddings(doc_id,prompt,8)
-            if context:
-                retrieved_data=context[0]["chunk"]
-                for i in context[1:]:
-                    retrieved_data=retrieved_data+i["chunk"][200:]
-            # print(retrieved_data)
+            context=await asyncio.to_thread(generation_pipeline.generate_question_from_embeddings, doc_id, prompt, 8)
 
 
             quiz_input = qs.QuizInput(

@@ -1,11 +1,11 @@
-from sentence_transformers import SentenceTransformer # type: ignore
 from config.pinecone_config import get_pinecone_index
 from fastapi import HTTPException # type: ignore
+from services.embeddings import model
+
 index=get_pinecone_index()
 
 
 def query_embeddings(query:str)->list[float]:
-    model=SentenceTransformer("all-MiniLM-L6-v2")
     embeddings=model.encode(query)
     return embeddings.tolist()
 

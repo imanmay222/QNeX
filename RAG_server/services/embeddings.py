@@ -1,10 +1,11 @@
 from sentence_transformers import SentenceTransformer # type: ignore
 from fastapi import HTTPException # type: ignore
 
+model = SentenceTransformer('all-MiniLM-L6-v2') # type: ignore
+
 
 def create_embeddings(chunks:list)->list:
     try:
-        model=SentenceTransformer('all-MiniLM-L6-v2') # type: ignore
         #extract the chunk text from the chunks list.
         chunk_texts=[chunk["chunk"] for chunk in chunks]
         embeddings=model.encode(chunk_texts)
