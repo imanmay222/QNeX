@@ -17,6 +17,10 @@ const questionSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    document_id:{
+        type:String,
+        default:null
+    },
     createdOn:{
         type:String,
         required:true

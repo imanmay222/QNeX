@@ -18,6 +18,7 @@ async function createTest(test) {
             description: test.description,
             duration: test.duration,
             test_id: test.test_id,
+            document_id: test.document_id || null,
             createdOn: getDateToday(),
             questions_: test.questions_.map((q) => ({
                 question: q.question,

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field # type: ignore
 
 
 # --- Quiz / Test Output Schema (matches `format`) ---
@@ -20,6 +20,7 @@ class QuizFormat(BaseModel):
     description: str
     duration: str
     test_id: str
+    document_id:str="" # Optional field.
     createdOn: str
     questions_: list[QuestionItem] = Field(..., min_length=1)
 

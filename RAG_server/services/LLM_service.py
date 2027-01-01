@@ -114,15 +114,6 @@ option keys, and zero text appears outside the outer {{ }}.
 """
 
 
-async def printDetails(
-    input: qs.QuizInput,
-    format: qs.QuizFormat
-) -> str:
-    print("Input got from the Node.js server:", input)
-    print()
-    print("Format got from the Node.js server:", format)
-    return "Details printed successfully"
-
 
 async def generate_quiz(
     input: qs.QuizInput,

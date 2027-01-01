@@ -49,9 +49,10 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
             #if success, start the generation pipeline. --> it will generate the questions from
             # retrieved context and return the questions from LLM.
             context=generation_pipeline.generate_question_from_embeddings(doc_id,prompt,8)
-            retrieved_data=context[0]["chunk"]
-            for i in context[1:]:
-                retrieved_data=retrieved_data+i["chunk"][200:]
+            if context:
+                retrieved_data=context[0]["chunk"]
+                for i in context[1:]:
+                    retrieved_data=retrieved_data+i["chunk"][200:]
             # print(retrieved_data)
 
 
@@ -77,6 +78,7 @@ async def parse_pdf(file: UploadFile, prompt: str, test_id: str, no_of_Q: int, d
             "no_of_Q":no_of_Q,
             "difficulty":difficulty,
             "duration":duration,
+            "document_id":doc_id,
             "quiz": quiz.model_dump() if quiz else None
         }
 

@@ -20,13 +20,16 @@ const processPDF = async (file, prompt, test_id, no_of_Q, difficulty, duration) 
         formData,
         {
             headers: formData.getHeaders(),
-            timeout: 60000,
+            timeout: 6000000,
             maxBodyLength: Infinity
         }
     );
 
     if (response.data && response.data.quiz) {
-        const dbResult = await testService.createTest(response.data.quiz);
+        const dbResult = await testService.createTest({
+            ...response.data.quiz,
+            document_id: response.data.document_id || null
+        });
         return {
             ...response.data,
             ...dbResult
