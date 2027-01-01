@@ -70,7 +70,7 @@ const chatbot = async (test_id, username, prompt, q_no) => {
     };
 
     // Send document_id, question_context, attempt_context, and prompt to the FastAPI RAG server.
-    const baseUrl = 'http://localhost:8000';
+    const baseUrl = (process.env.AI_SERVER_URL || 'http://localhost:8000').trim().replace(/\/+$/, '');
     const response = await axios.post(
         `${baseUrl}/rag_server/chatbot`,
         {
@@ -83,7 +83,7 @@ const chatbot = async (test_id, username, prompt, q_no) => {
         {
             headers: { 'Content-Type': 'application/json' },
             timeout: 60000
-        },{withCredentials:true}
+        }
     );
 
     return response.data;

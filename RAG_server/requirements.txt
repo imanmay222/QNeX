@@ -4,7 +4,9 @@ python-multipart
 pymupdf
 langchain-text-splitters
 sentence-transformers
-chromadb
 pydantic-settings
-pymongo 
+pymongo
 python-dotenv
+pinecone
+langchain-pinecone
+google-genai
