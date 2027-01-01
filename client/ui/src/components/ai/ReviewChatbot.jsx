@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import axios from 'axios';
+import Cookies from 'js-cookie';
 import {
   Bot,
   ChevronDown,
@@ -18,61 +21,32 @@ const QUICK_PROMPTS = [
   'Give a real-world example',
 ];
 
-/**
- * Demo RAG + LLM reply generator so you can test the UI immediately.
- * Replace the body of `fetchChatbotReply` with your real Node.js / RAG API call.
- */
 async function fetchChatbotReply({ query, testId, activeQuestion }) {
-  // ---------------------------------------------------------------------------
-  // BACKEND INTEGRATION HOOK (uncomment & adjust URL when your endpoint is ready)
-  // ---------------------------------------------------------------------------
-  // const response = await axios.post(
-  //   'http://localhost:8080/api/review-chat',
-  //   {
-  //     query,
-  //     test_id: testId,
-  //     questionNo: activeQuestion?.questionNo ?? null,
-  //     question: activeQuestion?.question ?? null,
-  //     userAnswer: activeQuestion?.userAnswer ?? null,
-  //     correctAnswer: activeQuestion?.ans ?? null,
-  //   },
-  //   { withCredentials: true }
-  // );
-  // return {
-  //   text: response.data.answer,
-  //   retrievedChunks: response.data.context || [],
-  // };
-  // ---------------------------------------------------------------------------
+  const resolvedTestId = (Cookies.get('test_id') || testId || '').trim();
+  const username = (Cookies.get('username') || '').trim();
 
-  // Simulated network + RAG retrieval delay for demo mode
-  await new Promise((resolve) => setTimeout(resolve, 900));
+  const response = await axios.post(
+    'http://localhost:8080/api/chatbot',
+    {
+      test_id: resolvedTestId,
+      username,
+      prompt: query,
+      q_no: activeQuestion?.questionNo ?? null,
+    },
+    { withCredentials: true }
+  );
 
-  const qLabel = activeQuestion ? `Question ${activeQuestion.questionNo}` : `Quiz ${testId || ''}`;
-  const correctKey = activeQuestion?.ans;
-  const correctText = correctKey ? activeQuestion?.options?.[`option_${correctKey}`] : null;
-  const userKey = activeQuestion?.userAnswer;
-  const lower = query.toLowerCase();
-
-  let text = `Here is a demo RAG explanation for ${qLabel}: `;
-  if (lower.includes('wrong') && userKey && correctKey && userKey !== correctKey) {
-    text += `You selected Option ${userKey}, which misses a key constraint in the prompt. Option ${correctKey}${correctText ? ` ("${correctText}")` : ''} directly satisfies the condition retrieved from your source material.`;
-  } else if (correctKey) {
-    text += `Option ${correctKey}${correctText ? ` ("${correctText}")` : ''} is correct because it aligns with the primary definition in the retrieved context.`;
-  } else {
-    text += `Once connected to your RAG endpoint, only the top relevant chunks for "${query}" will be retrieved and passed to the LLM.`;
-  }
+  const payload = response.data?.data || response.data || {};
+  const rawSources = Array.isArray(payload.sources) ? payload.sources : [];
 
   return {
-    text,
-    retrievedChunks: [
-      {
-        page: activeQuestion?.questionNo || 1,
-        score: 0.91,
-        snippet: activeQuestion?.question
-          ? `Demo retrieved chunk relevant to: "${activeQuestion.question.slice(0, 95)}..."`
-          : `Demo retrieved chunk for Test ID ${testId || 'QNX'} matching "${query}".`,
-      },
-    ],
+    text: payload.answer || 'No response received from the assistant.',
+    mode: payload.mode || null,
+    retrievedChunks: rawSources.map((src) => ({
+      chunk_id: src.chunk_id,
+      page: src.page_number ?? src.page ?? null,
+      score: src.score,
+    })),
   };
 }
 
@@ -87,6 +61,7 @@ export function ReviewChatbot({
 }) {
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [activeMode, setActiveMode] = useState(null);
   const [expandedChunks, setExpandedChunks] = useState({});
   const [messages, setMessages] = useState(() => [
     {
@@ -97,19 +72,23 @@ export function ReviewChatbot({
     },
   ]);
 
-  const feedEndRef = useRef(null);
+  const feedContainerRef = useRef(null);
   const inputRef = useRef(null);
   const msgIdRef = useRef(1);
 
-  // Auto-scroll to latest message
+  // Scroll only inside the chat message container (never scroll the outer page)
   useEffect(() => {
-    feedEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = feedContainerRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, isTyping, isOpen]);
 
-  // Focus input when opened & close on Escape
+  // Focus input without scrolling the page & close on Escape
   useEffect(() => {
     if (!isOpen) return;
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 120);
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    }, 120);
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose?.();
     };
@@ -144,6 +123,10 @@ export function ReviewChatbot({
         activeQuestion,
       });
 
+      if (reply.mode) {
+        setActiveMode(reply.mode);
+      }
+
       const botMsgId = `a-${msgIdRef.current++}`;
       setMessages((curr) => [
         ...curr,
@@ -155,14 +138,18 @@ export function ReviewChatbot({
         },
       ]);
     } catch (err) {
-      console.error('Review Chatbot Error:', err);
+      console.error('Review Chatbot Error:', err.response?.data || err.message);
+      const errMessage =
+        err.response?.data?.message ||
+        err.response?.data?.detail ||
+        'Unable to reach the AI assistant right now. Please try again.';
       const errMsgId = `e-${msgIdRef.current++}`;
       setMessages((curr) => [
         ...curr,
         {
           id: errMsgId,
           role: 'assistant',
-          text: 'Unable to reach the AI assistant right now. Please try again.',
+          text: errMessage,
           retrievedChunks: [],
         },
       ]);
@@ -187,32 +174,26 @@ export function ReviewChatbot({
     setExpandedChunks((curr) => ({ ...curr, [msgId]: !curr[msgId] }));
   };
 
-  return (
+  const chatUI = (
     <>
-      {/* Floating Animated Launcher Button */}
+      {/* Floating Launcher Button */}
       {!isOpen && (
         <button
           type="button"
           onClick={onToggle}
           aria-label="Open QNeX Review Chatbot"
-          className="qnex-card-enter group fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 rounded-full bg-[#4F46E5] px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_32px_-8px_rgba(79,70,229,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_18px_38px_-8px_rgba(79,70,229,0.65)] active:scale-[0.98]"
+          className="group fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] shadow-[0_12px_28px_-8px_rgba(15,23,42,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:bg-[#F8FAFC] active:scale-[0.98]"
         >
-          <span className="relative flex h-5 w-5 items-center justify-center">
-            <Bot className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
-            <span
-              aria-hidden="true"
-              className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#38BDF8] ring-2 ring-[#4F46E5]"
-            />
-          </span>
+          <Bot className="h-4 w-4 text-[#475569] transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
           <span>Ask QNeX AI</span>
         </button>
       )}
 
-      {/* Animated Floating Chatbot Panel */}
+      {/* Side-by-Side Overlay Chatbot Panel (viewport-fixed beside any question) */}
       {isOpen && (
         <section
           aria-label="QNeX Review AI Chatbot"
-          className="qnex-modal-enter fixed bottom-4 right-4 z-50 flex h-[560px] max-h-[82vh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/95 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.28)] backdrop-blur-xl sm:bottom-6 sm:right-6 sm:w-[420px]"
+          className="qnex-modal-enter fixed bottom-4 right-4 top-20 z-50 flex w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/95 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.28)] backdrop-blur-xl sm:bottom-6 sm:right-6 sm:w-[420px]"
         >
           {/* Header */}
           <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-4 py-3.5">
@@ -225,8 +206,8 @@ export function ReviewChatbot({
                   <h2 className="truncate text-sm font-bold text-[#0F172A]">
                     QNeX Review Assistant
                   </h2>
-                  <Badge tone="sky" className="text-[10px]">
-                    Demo
+                  <Badge tone={activeMode === 'rag' ? 'primary' : 'sky'} className="text-[10px]">
+                    {activeMode === 'rag' ? 'RAG' : activeMode === 'direct' ? 'Direct' : 'AI'}
                   </Badge>
                 </div>
                 <p className="truncate text-[11px] text-[#64748B]">
@@ -282,7 +263,10 @@ export function ReviewChatbot({
           )}
 
           {/* Message Feed */}
-          <div className="flex-1 space-y-3.5 overflow-y-auto bg-[#F8FAFC] p-4">
+          <div
+            ref={feedContainerRef}
+            className="flex-1 space-y-3.5 overflow-y-auto bg-[#F8FAFC] p-4"
+          >
             {messages.map((msg) => {
               const isUser = msg.role === 'user';
               const hasChunks = Array.isArray(msg.retrievedChunks) && msg.retrievedChunks.length > 0;
@@ -367,8 +351,6 @@ export function ReviewChatbot({
                 </div>
               </div>
             )}
-
-            <div ref={feedEndRef} />
           </div>
 
           {/* Quick Prompt Chips */}
@@ -419,4 +401,6 @@ export function ReviewChatbot({
       )}
     </>
   );
+
+  return typeof document !== 'undefined' ? createPortal(chatUI, document.body) : null;
 }

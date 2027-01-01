@@ -30,6 +30,7 @@ app.use('/', require('./routes/user.routes.cjs'));
 app.use('/', require('./routes/test.routes.cjs'));
 app.use('/', require('./routes/ai.routes.cjs'));
 app.use('/', require('./routes/pdf.routes.cjs'));
+app.use('/', require('./routes/chatbot.route.cjs'));
 
 // Start the HTTP server on the configured port.
 app.listen(PORT, (req, res) => {

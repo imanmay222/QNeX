@@ -67,6 +67,11 @@ function TestReview() {
   }, [navigate]);
 
   useEffect(() => {
+    if (id) Cookies.set('test_id', id);
+    if (username) Cookies.set('username', username);
+  }, [id, username]);
+
+  useEffect(() => {
     let active = true;
     const loadReview = async () => {
       setLoading(true);

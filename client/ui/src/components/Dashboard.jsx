@@ -157,6 +157,8 @@ function Dashboard() {
 
   const reviewTest = async (test_id) => {
     const username = Cookies.get('username');
+    if (test_id) Cookies.set('test_id', test_id);
+    if (username) Cookies.set('username', username);
     try {
       await axios.get(`http://localhost:8080/reviewTest/${username}/${test_id}`);
       navigate(`/reviewtest/${username}/${test_id}`, { state: test_id });
